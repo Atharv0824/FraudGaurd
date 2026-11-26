@@ -48,11 +48,30 @@ class SimpleImapClient {
         $safePass = $this->quote($password);
         $loginRes = $this->command("LOGIN {$safeUser} {$safePass}");
         if (!$loginRes['ok']) {
+            // Try RFC 4616 SASL AUTHENTICATE PLAIN with Initial Response (supported by Gmail / Exchange / Dovecot)
+            $sasl = base64_encode("\0" . $email . "\0" . $password);
+            $plainRes = $this->command("AUTHENTICATE PLAIN {$sasl}");
+            if ($plainRes['ok']) {
+                $loginRes = $plainRes;
+            }
+        }
+        if (!$loginRes['ok']) {
             $this->close();
-            $hint = str_contains(strtolower($host), 'gmail')
-                ? ' For Gmail, generate a 16-character App Password under Google Account -> Security -> App Passwords (do not use your regular Google password).'
-                : '';
-            return ['success' => false, 'error' => 'Mailbox sign-in failed (' . ($loginRes['status_text'] ?: 'Invalid credentials') . ').' . $hint];
+            $isGmail = str_contains(strtolower($host), 'gmail');
+            $clean16 = preg_replace('/[\s\-\x{00A0}]+/u', '', $password);
+            $looksLikeAppPass = (bool)preg_match('/^[a-z]{16}$/i', (string)$clean16);
+            if ($isGmail && !$looksLikeAppPass) {
+                $hint = ' You appear to have entered a regular password — Google blocks regular Gmail passwords for inbox access. Open myaccount.google.com/apppasswords (enable 2-Step Verification first), create an App Password named "FraudGuard", and paste the 16-letter code here.';
+            } elseif ($isGmail) {
+                $hint = ' Gmail rejected this 16-letter App Password. Verify the Gmail address matches the account that generated it, revoke & recreate the App Password at myaccount.google.com/apppasswords, and ensure IMAP is enabled in Gmail Settings -> Forwarding and POP/IMAP.';
+            } else {
+                $hint = ' Please check your email address, App Password, and whether IMAP access is enabled in your provider settings.';
+            }
+            return [
+                'success' => false,
+                'error'   => 'Mailbox sign-in failed (' . ($loginRes['status_text'] ?: 'Invalid credentials') . ').' . $hint,
+                'needs_app_password' => $isGmail,
+            ];
         }
 
         $examRes = $this->command('EXAMINE INBOX');

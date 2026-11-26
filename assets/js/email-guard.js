@@ -240,8 +240,16 @@ const EmailGuard = {
                 imap_host: imapHost
             });
             if (msgEl) {
-                msgEl.className = data.success ? 'small text-success fw-semibold' : 'small text-danger fw-semibold';
-                msgEl.textContent = data.success ? data.message : (data.error || 'Connection failed.');
+                if (data.success) {
+                    msgEl.className = 'small text-success fw-semibold';
+                    msgEl.textContent = data.message;
+                } else {
+                    msgEl.className = 'small text-danger fw-semibold';
+                    msgEl.innerHTML = App.escapeHtml(data.error || 'Connection failed.') +
+                        (data.needs_app_password
+                            ? ' <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger py-0 px-2 ms-1">Open Google App Passwords &rarr;</a>'
+                            : '');
+                }
             }
             if (data.success) {
                 document.getElementById('imap-app-pass').value = '';

@@ -183,16 +183,21 @@ if ($action === 'connect_imap') {
         echo json_encode(['success' => false, 'error' => 'Invalid IMAP host name. Leave Mail Server blank to auto-detect (e.g. imap.gmail.com).']);
         exit;
     }
-    // Strip formatting spaces when user pastes a 16-char Google App Password like "abcd efgh ijkl mnop"
-    if (str_contains(strtolower($host), 'gmail') && preg_match('/^[a-z]{4}(\s+[a-z]{4}){3}$/i', $appPass)) {
-        $appPass = preg_replace('/\s+/', '', $appPass);
+    // Normalize 16-letter Google App Password (handles spaces, hyphens, NBSP, or uppercase)
+    $stripped16 = preg_replace('/[\s\-\x{00A0}]+/u', '', $appPass);
+    if (str_contains(strtolower($host), 'gmail') && preg_match('/^[a-z]{16}$/i', (string)$stripped16)) {
+        $appPass = strtolower((string)$stripped16);
     }
 
     $imap = new SimpleImapClient();
     $res = $imap->connect($host, 993, $email, $appPass);
     if (!$res['success']) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'error' => $res['error']]);
+        echo json_encode([
+            'success' => false,
+            'error' => $res['error'],
+            'needs_app_password' => !empty($res['needs_app_password']),
+        ]);
         exit;
     }
     $imap->close();

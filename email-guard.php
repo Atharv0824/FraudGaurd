@@ -100,8 +100,13 @@ include __DIR__ . '/includes/detection_nav.php';
                         <input type="email" id="imap-email" class="form-control form-control-fg" required placeholder="you@gmail.com">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">App Password <span class="text-muted fw-normal">(Gmail 16-char passkey)</span></label>
-                        <input type="password" id="imap-app-pass" class="form-control form-control-fg font-monospace" required autocomplete="new-password" placeholder="xxxx xxxx xxxx xxxx">
+                        <label class="form-label small fw-semibold d-flex justify-content-between align-items-center flex-wrap gap-1">
+                            <span>Google App Password <span class="text-muted fw-normal">(16 letters)</span></span>
+                            <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" class="text-primary fw-semibold" style="font-size:0.75rem;">
+                                <i class="bi bi-box-arrow-up-right me-1"></i>Get App Password
+                            </a>
+                        </label>
+                        <input type="password" id="imap-app-pass" class="form-control form-control-fg font-monospace" required autocomplete="new-password" placeholder="xxxx xxxx xxxx xxxx (NOT Gmail password)">
                     </div>
                     <div class="col-md-2">
                         <label class="form-label small fw-semibold">Mail Server <span class="text-muted fw-normal">(Optional)</span></label>
@@ -113,9 +118,14 @@ include __DIR__ . '/includes/detection_nav.php';
                         </button>
                     </div>
                     <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <span id="eg-imap-msg" class="small text-secondary">
-                            For Gmail: Enable 2-Step Verification → Google Account → Security → <strong>App Passwords</strong> → generate passkey.
-                        </span>
+                        <div id="eg-imap-msg" class="small text-secondary">
+                            <strong>Important:</strong> Google blocks normal Gmail passwords here. Enable <em>2-Step Verification</em> on Google Account -> open
+                            <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" class="fw-semibold">myaccount.google.com/apppasswords</a>
+                            -> generate 16-letter key -> paste above.
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" onclick="EmailGuard.fetchIncomingEmail()">
+                            <i class="bi bi-lightning-charge me-1 text-warning"></i>Try Demo Mail Without Login
+                        </button>
                     </div>
                 </form>
             </div>
