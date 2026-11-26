@@ -222,7 +222,10 @@ const EmailGuard = {
         e.preventDefault();
         const email = document.getElementById('imap-email')?.value.trim() || '';
         const appPassword = document.getElementById('imap-app-pass')?.value.trim() || '';
-        const imapHost = document.getElementById('imap-host')?.value.trim() || '';
+        let imapHost = document.getElementById('imap-host')?.value.trim() || '';
+        if (/^(auto|auto-detect|auto-detected|autodetect|default)$/i.test(imapHost)) {
+            imapHost = '';
+        }
         const msgEl = document.getElementById('eg-imap-msg');
         const btn = document.getElementById('btn-imap-submit');
         if (!email || !appPassword) return;

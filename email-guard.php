@@ -104,8 +104,8 @@ include __DIR__ . '/includes/detection_nav.php';
                         <input type="password" id="imap-app-pass" class="form-control form-control-fg font-monospace" required autocomplete="new-password" placeholder="xxxx xxxx xxxx xxxx">
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-semibold">Mail Server <span class="text-muted fw-normal">(Auto)</span></label>
-                        <input type="text" id="imap-host" class="form-control form-control-fg font-monospace" placeholder="Auto-detected">
+                        <label class="form-label small fw-semibold">Mail Server <span class="text-muted fw-normal">(Optional)</span></label>
+                        <input type="text" id="imap-host" class="form-control form-control-fg font-monospace" placeholder="Leave blank (auto)">
                     </div>
                     <div class="col-md-2 d-grid">
                         <button type="submit" id="btn-imap-submit" class="btn-fg-primary btn-sm py-2">
