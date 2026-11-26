@@ -5,63 +5,137 @@
  */
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/config/constants.php';
+require_once __DIR__ . '/includes/engine/autoload.php';
 include __DIR__ . '/includes/header.php';
+
+$prefill = null;
+if (!empty($_GET['from_detection'])) {
+    $fromRef = trim((string)$_GET['from_detection']);
+    $detSvc = new \FraudGuard\Engine\DetectionResultService(getDB());
+    $detRow = $detSvc->getDetectionByRef($fromRef);
+    if ($detRow) {
+        $dType = (string)$detRow['detection_type'];
+        $catGuess = match ($dType) {
+            'upi'   => 'upi_fraud',
+            'phone' => 'fake_helpline',
+            'image' => 'upi_fraud',
+            'qr'    => str_contains(strtolower((string)$detRow['input_summary']), 'upi') ? 'upi_fraud' : 'phishing',
+            default => 'phishing',
+        };
+        $sevGuess = match ((string)$detRow['risk_level']) {
+            'Critical' => 'Critical',
+            'High'     => 'High',
+            'Medium'   => 'Medium',
+            default    => 'Low',
+        };
+        $evLines = array_map(
+            fn($ev) => "- [{$ev['severity']}] {$ev['title']}: {$ev['detail']}",
+            $detRow['evidence_rows'] ?? []
+        );
+        $prefill = [
+            'scan_ref'               => $detRow['scan_ref'],
+            'converted_incident_ref' => $detRow['linked_incident_ref'] ?? null,
+            'title'                  => "[{$detRow['scan_ref']} - " . strtoupper($dType) . "] " . mb_substr((string)$detRow['input_summary'], 0, 140),
+            'category'               => $catGuess,
+            'severity'               => $sevGuess,
+            'description'            => "Escalated from Fraud Detection Centre ({$detRow['scan_ref']}, {$dType}, Risk: {$detRow['risk_score']}/100 - {$detRow['risk_level']}).\n\nSummary: {$detRow['summary_text']}\n\nEvidence:\n" . implode("\n", $evLines),
+            'suspect_details'        => strtoupper($dType) . " Indicator: " . $detRow['input_summary'],
+        ];
+    }
+}
 ?>
 
 <!-- Section 1: Hero Section -->
 <section class="fg-hero position-relative overflow-hidden">
-    <div class="container-fluid px-lg-4">
+    <div class="fg-hero-grid" aria-hidden="true"></div>
+    <div class="fg-hero-aurora fg-hero-aurora-1" aria-hidden="true"></div>
+    <div class="fg-hero-aurora fg-hero-aurora-2" aria-hidden="true"></div>
+
+    <div class="container-fluid px-lg-4 position-relative" style="z-index: 2;">
         <div class="row align-items-center g-4 g-lg-5">
             <!-- Left Hero Copy -->
             <div class="col-lg-6">
-                <div class="fg-hero-badge">
+                <div class="fg-hero-badge fg-hero-stagger">
                     <span class="live-beacon"></span>
-                    <span>National Cyber Crime Defense Grid</span>
+                    <span>National Cyber Crime Defense Grid &bull; AI + Heuristic Engine</span>
                 </div>
-                <h1 class="display-5 fw-bold text-white mb-3">
-                    Stay One Step Ahead of Online Fraud.
+                <h1 class="display-5 fw-bold text-white mb-3 fg-split-headline">
+                    Stay One Step Ahead of <span class="fg-text-gradient">Online Fraud.</span>
                 </h1>
-                <p class="lead mb-4">
-                    Identify deceptive SMS links, suspicious UPI payment requests, and fraudulent caller indicators before you lose money. Report cyber incidents directly into the triage monitoring stream.
+                <p class="lead mb-4 fg-hero-stagger">
+                    Automatically scan suspicious Gmail messages, QR codes, phishing URLs, Indian UPI IDs, caller numbers, and payment screenshots before money leaves your account.
                 </p>
-                <div class="d-flex flex-wrap gap-3 mb-4">
+                <div class="d-flex flex-wrap gap-3 mb-4 fg-hero-stagger">
                     <a href="#check-fraud" class="btn-fg-primary py-2 px-4 fs-6">
                         <i class="bi bi-shield-check"></i>Check for Fraud
                     </a>
-                    <a href="#report-section" class="btn btn-outline-light py-2 px-4 fs-6 fw-semibold" style="border-radius: var(--fg-radius-sm);">
-                        <i class="bi bi-file-earmark-plus me-1"></i>Report Incident
+                    <a href="fraud-detection.php" class="btn btn-outline-light py-2 px-4 fs-6 fw-semibold fg-magnetic" style="border-radius: var(--fg-radius-sm); background: rgba(255,255,255,0.08);">
+                        <i class="bi bi-cpu me-1 text-warning"></i>Detection Centre
+                    </a>
+                    <a href="#report-section" class="btn btn-outline-light py-2 px-3 fs-6 fw-semibold fg-magnetic" style="border-radius: var(--fg-radius-sm); border-color: rgba(255,255,255,0.22);">
+                        <i class="bi bi-file-earmark-plus me-1"></i>Report
                     </a>
                 </div>
-                <div class="d-flex align-items-center gap-3 pt-2 text-secondary small" style="color: #8E9EA8 !important;">
+                <div class="d-flex flex-wrap align-items-center gap-3 pt-2 text-secondary small fg-hero-stagger" style="color: #9EB2C0 !important;">
                     <div class="d-flex align-items-center gap-1">
                         <i class="bi bi-shield-lock-fill text-success"></i>
-                        <span>No account needed to check</span>
+                        <span>7-Vector Threat Engine</span>
+                    </div>
+                    <span>&bull;</span>
+                    <div class="d-flex align-items-center gap-1">
+                        <i class="bi bi-google text-info"></i>
+                        <span>OAuth 2.0 Gmail Guard</span>
                     </div>
                     <span>&bull;</span>
                     <div class="d-flex align-items-center gap-1">
                         <i class="bi bi-telephone-fill text-warning"></i>
-                        <span>Emergency Helpline: <strong>1930</strong></span>
+                        <span>Helpline: <strong>1930</strong></span>
                     </div>
                 </div>
+                <a href="#check-fraud" class="fg-scroll-indicator fg-hero-stagger">
+                    <span class="fg-scroll-mouse" aria-hidden="true"></span>
+                    <span>Scroll to Threat Scanner</span>
+                    <i class="bi bi-arrow-down-short fs-6"></i>
+                </a>
             </div>
 
-            <!-- Right Hero Visual: Pure Cyber Defense Shield Matrix (No humans) -->
+            <!-- Right Hero Visual: Interactive 3D Cyber Defense Shield + Floating Telemetry -->
             <div class="col-lg-6">
-                <div class="fg-hero-media">
+                <div class="fg-hero-media" id="fg-hero-3d-container">
+                    <div class="fg-hero-float-chip chip-left fg-float-slow">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="live-beacon"></span>
+                            <div>
+                                <div class="fw-bold" style="font-size: 0.75rem;">Real-Time SOC Stream</div>
+                                <div style="color: #9EB2C0; font-size: 0.68rem;">3s Delta Telemetry Active</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fg-hero-float-chip chip-top fg-float-slow" style="animation-delay: 1.2s;">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-check text-success fs-6"></i>
+                            <div>
+                                <div class="fw-bold font-monospace" style="font-size: 0.75rem;">SSRF &bull; AES-256-GCM</div>
+                                <div style="color: #9EB2C0; font-size: 0.68rem;">Zero-Trust Inspection</div>
+                            </div>
+                        </div>
+                    </div>
+
                     <img src="assets/img/hero-cyber-shield.jpg" alt="FraudGuard Digital Banking Protection Network and Shield Matrix" loading="eager">
                     <div class="fg-hero-overlay-tag">
                         <div class="d-flex align-items-center gap-2">
                             <!-- Restrained Shield Draw SVG -->
                             <svg class="shield-draw-svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
-                                <path class="shield-outline" d="M16 3L5 7.5V14C5 21.2 9.7 27.8 16 29.5C22.3 27.8 27 21.2 27 14V7.5L16 3Z" stroke="#2E7D62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path class="shield-check" d="M11 15L14.5 18.5L21.5 11.5" stroke="#E7F2EC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path class="shield-outline" d="M16 3L5 7.5V14C5 21.2 9.7 27.8 16 29.5C22.3 27.8 27 21.2 27 14V7.5L16 3Z" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path class="shield-check" d="M11 15L14.5 18.5L21.5 11.5" stroke="#E7F7F0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                             <div>
                                 <div class="text-white fw-bold small">Digital Banking Protection Network</div>
                                 <div class="small" style="color: #9AB0BE; font-size: 0.75rem;">Active Real-Time Threat Shield &bull; Multi-Vector Triage</div>
                             </div>
                         </div>
-                        <a href="dashboard.php" class="btn btn-sm btn-outline-light py-1 px-2" style="font-size: 0.75rem;">
+                        <a href="dashboard.php" class="btn btn-sm btn-outline-light py-1 px-2 fg-magnetic" style="font-size: 0.75rem;">
                             SOC Feed <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
@@ -92,6 +166,11 @@ include __DIR__ . '/includes/header.php';
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="tab-phone-btn" data-bs-toggle="tab" data-bs-target="#tab-phone" type="button" role="tab">
                                 <i class="bi bi-telephone me-1 text-primary"></i>Check Phone / Helpline
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-email-btn" data-bs-toggle="tab" data-bs-target="#tab-email" type="button" role="tab">
+                                <i class="bi bi-envelope-exclamation me-1 text-danger"></i>Check Fraud Email (Auto)
                             </button>
                         </li>
                     </ul>
@@ -158,6 +237,44 @@ include __DIR__ . '/includes/header.php';
                                     </div>
                                     <button type="button" class="btn-fg-primary" onclick="runVerification('phone')">
                                         <i class="bi bi-shield-check"></i>Verify Phone Number
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tab 4: Auto Email Fraud Detector -->
+                            <div class="tab-pane fade" id="tab-email" role="tabpanel">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                                    <div>
+                                        <h5 class="fw-bold mb-1" style="color: var(--fg-navy-primary);">Auto Email Fraud &amp; Phishing Detector</h5>
+                                        <p class="text-secondary small mb-0">Paste sender, subject, or email content — automatically detects fake bank/govt emails, spoofed domains, and phishing links.</p>
+                                    </div>
+                                    <a href="email-guard.php" class="btn btn-sm btn-outline-danger fw-semibold">
+                                        <i class="bi bi-broadcast me-1"></i>Open Live Auto-Inbox Monitor
+                                    </a>
+                                </div>
+
+                                <div class="row g-2 mb-2 mt-2">
+                                    <div class="col-md-6">
+                                        <input type="text" id="home-email-sender" class="form-control form-control-fg"
+                                               placeholder="Sender Email (e.g. sbi.kyc.alert@gmail.com)">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="text" id="home-email-subject" class="form-control form-control-fg"
+                                               placeholder="Subject (e.g. URGENT: Account Blocked Tonight)">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <textarea id="home-email-body" class="form-control form-control-fg" rows="3"
+                                              placeholder="Paste email body or raw .eml headers — auto-scans automatically as you paste..."></textarea>
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <div class="d-flex gap-2 flex-wrap small">
+                                        <span class="text-secondary">Try sample:</span>
+                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="fillHomeEmailSample('sbi.kyc.alert89@gmail.com', 'URGENT: SBI Account Blocked Tonight (KYC Expired)', 'Your SBI PAN KYC has expired. Click https://sbi-kyc-secure.xyz/login and enter OTP within 24 hours to avoid freeze.')">Fake SBI KYC Email</button>
+                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="fillHomeEmailSample('officer.sharma@cbi-inquiry-desk.top', 'Digital Arrest Warrant Issued', 'CBI & Mumbai Customs seized a parcel under your Aadhaar. Join Skype immediately and transfer ₹4,50,000 to RBI Escrow account.')">Fake Digital Arrest Email</button>
+                                    </div>
+                                    <button type="button" class="btn-fg-primary" onclick="runHomeEmailCheck()">
+                                        <i class="bi bi-shield-check"></i>Scan Fraud Email
                                     </button>
                                 </div>
                             </div>
@@ -236,11 +353,11 @@ include __DIR__ . '/includes/header.php';
                                 <div class="d-flex align-items-center gap-2">
                                     <i class="bi bi-shield-check-fill text-success fs-5"></i>
                                     <div>
-                                        <div class="fw-bold small" style="color: #1E5C46;">Logged In as Verified Reporter</div>
-                                        <div class="text-secondary small"><?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['email']) ?>) &bull; <?= $isAdmin ? 'SOC Admin' : 'Investigator' ?></div>
+                                        <div class="fw-bold small" style="color: #1E5C46;">Logged In as Verified Account</div>
+                                        <div class="text-secondary small"><?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['email']) ?>) &bull; <?= $isAdmin ? 'Administrator' : ($user['role'] === 'officer' ? 'Officer' : 'Citizen') ?></div>
                                     </div>
                                 </div>
-                                <span class="badge badge-status-resolved px-3 py-1">Direct SOC Routing Active</span>
+                                <span class="badge badge-status-resolved px-3 py-1">Account Tracking Enabled</span>
                             </div>
                         <?php else: ?>
                             <div class="p-3 mb-4 rounded border d-flex align-items-center justify-content-between flex-wrap gap-3" style="background-color: #FAFCFD; border-color: var(--fg-border) !important;">
@@ -255,7 +372,23 @@ include __DIR__ . '/includes/header.php';
                             </div>
                         <?php endif; ?>
 
+                        <?php if ($prefill): ?>
+                            <div class="alert <?= !empty($prefill['converted_incident_ref']) ? 'alert-warning' : 'alert-info' ?> small mb-4">
+                                <?php if (!empty($prefill['converted_incident_ref'])): ?>
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    Scan <strong><?= htmlspecialchars($prefill['scan_ref']) ?></strong> was already converted to Case <strong><?= htmlspecialchars($prefill['converted_incident_ref']) ?></strong>.
+                                    <a href="track.php?ref=<?= urlencode($prefill['converted_incident_ref']) ?>" class="fw-bold ms-2">Track Existing Case &rarr;</a>
+                                <?php else: ?>
+                                    <i class="bi bi-radar me-1"></i>
+                                    Pre-filled automatically from Detection <strong><?= htmlspecialchars($prefill['scan_ref']) ?></strong>. Review details and submit to create your official Case Docket.
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+
                         <form id="fraud-report-form" novalidate>
+                            <?php if ($prefill && empty($prefill['converted_incident_ref'])): ?>
+                                <input type="hidden" name="scan_ref" value="<?= htmlspecialchars($prefill['scan_ref']) ?>">
+                            <?php endif; ?>
                             
                             <!-- Subsection 1: Core Incident Overview -->
                             <div class="d-flex align-items-center gap-2 mb-3">
@@ -267,6 +400,7 @@ include __DIR__ . '/includes/header.php';
                                 <div class="col-md-8">
                                     <label for="title" class="form-label-fg">Incident Headline / Summary <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-fg" id="title" name="title" required 
+                                           value="<?= htmlspecialchars($prefill['title'] ?? '') ?>"
                                            placeholder="e.g. Unauthorised ₹85,000 debit via fake SBI KYC update SMS phishing">
                                     <div class="invalid-feedback">Please enter a concise descriptive headline.</div>
                                 </div>
@@ -274,9 +408,9 @@ include __DIR__ . '/includes/header.php';
                                 <div class="col-md-4">
                                     <label for="category" class="form-label-fg">Fraud Category <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-fg" id="category" name="category" required>
-                                        <option value="" disabled selected>Select Category...</option>
+                                        <option value="" disabled <?= empty($prefill['category']) ? 'selected' : '' ?>>Select Category...</option>
                                         <?php foreach (FRAUD_CATEGORIES as $k => $c): ?>
-                                            <option value="<?= $k ?>"><?= $c['label'] ?></option>
+                                            <option value="<?= $k ?>" <?= (($prefill['category'] ?? '') === $k) ? 'selected' : '' ?>><?= $c['label'] ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                     <div class="invalid-feedback">Please select an Indian fraud category.</div>
@@ -285,8 +419,8 @@ include __DIR__ . '/includes/header.php';
                                 <div class="col-md-4">
                                     <label for="severity" class="form-label-fg">Reported Urgency / Severity <span class="text-danger">*</span></label>
                                     <select class="form-select form-select-fg" id="severity" name="severity" required>
-                                        <?php foreach (SEVERITY_LEVELS as $lvl => $meta): ?>
-                                            <option value="<?= $lvl ?>" <?= $lvl === 'High' ? 'selected' : '' ?>>
+                                        <?php $selSev = $prefill['severity'] ?? 'High'; foreach (SEVERITY_LEVELS as $lvl => $meta): ?>
+                                            <option value="<?= $lvl ?>" <?= $lvl === $selSev ? 'selected' : '' ?>>
                                                 <?= $lvl ?> &mdash; <?= $meta['description'] ?>
                                             </option>
                                         <?php endforeach; ?>
@@ -319,14 +453,14 @@ include __DIR__ . '/includes/header.php';
                                 <div class="col-12">
                                     <label for="description" class="form-label-fg">Comprehensive Incident Narrative <span class="text-danger">*</span></label>
                                     <textarea class="form-control form-control-fg" id="description" name="description" rows="4" required
-                                              placeholder="Explain chronologically what happened, communication channels used (WhatsApp, call, Telegram, SMS), bank accounts or payment gateways involved, and whether you called 1930..."></textarea>
+                                              placeholder="Explain chronologically what happened, communication channels used (WhatsApp, call, Telegram, SMS), bank accounts or payment gateways involved, and whether you called 1930..."><?= htmlspecialchars($prefill['description'] ?? '') ?></textarea>
                                     <div class="invalid-feedback">Please describe how the fraud occurred.</div>
                                 </div>
 
                                 <div class="col-12">
                                     <label for="suspect_details" class="form-label-fg">Suspect Indicators & Evidence Artifacts (IOCs)</label>
                                     <textarea class="form-control form-control-fg font-monospace" id="suspect_details" name="suspect_details" rows="3"
-                                              placeholder="List suspect phone numbers, fraudulent UPI IDs, phishing URLs, mule bank account numbers, or UTR transaction numbers..."></textarea>
+                                              placeholder="List suspect phone numbers, fraudulent UPI IDs, phishing URLs, mule bank account numbers, or UTR transaction numbers..."><?= htmlspecialchars($prefill['suspect_details'] ?? '') ?></textarea>
                                     <small class="text-secondary" style="font-size: 0.75rem;">Example: <code>Suspect Phone: +91 98000 11220 | Phishing URL: https://sbi-kyc-verify.xyz | Beneficiary UPI: scammer@axisbank | UTR: 412093847120</code></small>
                                 </div>
                             </div>
@@ -348,19 +482,25 @@ include __DIR__ . '/includes/header.php';
                             </div>
 
                             <div class="row g-3 mb-4" id="reporter-contact-fields">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <label for="reporter_name" class="form-label-fg">Full Name</label>
                                     <input type="text" class="form-control form-control-fg" id="reporter_name" name="reporter_name" 
                                            placeholder="Rahul Mehta" value="<?= htmlspecialchars($user['name'] ?? '') ?>">
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <label for="reporter_email" class="form-label-fg">Contact Email</label>
                                     <input type="email" class="form-control form-control-fg" id="reporter_email" name="reporter_email" 
                                            placeholder="rahul.m@example.com" value="<?= htmlspecialchars($user['email'] ?? '') ?>">
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <label for="reporter_phone" class="form-label-fg">Indian Mobile Number</label>
-                                    <input type="tel" class="form-control form-control-fg" id="reporter_phone" name="reporter_phone" placeholder="+91 98XXX XXXXX">
+                                    <input type="tel" class="form-control form-control-fg" id="reporter_phone" name="reporter_phone"
+                                           placeholder="+91 98XXX XXXXX" value="<?= htmlspecialchars($user['phone'] ?? '') ?>">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="location" class="form-label-fg">City / State Location</label>
+                                    <input type="text" class="form-control form-control-fg" id="location" name="location"
+                                           placeholder="Mumbai, Maharashtra" value="<?= htmlspecialchars($user['location'] ?? '') ?>">
                                 </div>
                             </div>
 
@@ -538,8 +678,8 @@ include __DIR__ . '/includes/header.php';
 <!-- Section 5: Trust, Capabilities & Verification Architecture -->
 <section id="capabilities" class="py-5" style="background-color: #FFFFFF; border-top: 1px solid var(--fg-border);">
     <div class="container-fluid px-lg-4">
-        <div class="row align-items-center g-4 justify-content-between mb-5">
-            <div class="col-lg-6">
+        <div class="row align-items-start g-4 justify-content-between mb-5">
+            <div class="col-lg-6 fg-sticky-col">
                 <span class="badge badge-status-resolved px-3 py-1 mb-2 text-uppercase">Platform Architecture</span>
                 <h2 class="display-6 fw-bold mb-3" style="color: var(--fg-navy-primary);">Transparent Security Intelligence</h2>
                 <p class="text-secondary">
@@ -601,9 +741,54 @@ include __DIR__ . '/includes/header.php';
 </section>
 
 <script src="assets/js/report.js"></script>
+<script src="assets/js/email-guard.js"></script>
 
 <!-- Interactive Verifier Client Script -->
 <script>
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof EmailGuard !== 'undefined') {
+        EmailGuard.bindAutoScan(
+            {
+                senderEmail: 'home-email-sender',
+                subject: 'home-email-subject',
+                body: 'home-email-body',
+                rawEml: 'home-email-body'
+            },
+            'verifier-result'
+        );
+    }
+});
+
+async function fillHomeEmailSample(sender, subject, body) {
+    document.getElementById('home-email-sender').value = sender;
+    document.getElementById('home-email-subject').value = subject;
+    document.getElementById('home-email-body').value = body;
+    await runHomeEmailCheck();
+}
+
+async function runHomeEmailCheck() {
+    const sender = document.getElementById('home-email-sender')?.value.trim() || '';
+    const subject = document.getElementById('home-email-subject')?.value.trim() || '';
+    const body = document.getElementById('home-email-body')?.value.trim() || '';
+    if (!sender && !subject && !body) {
+        alert('Please enter email sender, subject, or body to scan.');
+        return;
+    }
+    const data = await EmailGuard.analyze({
+        sender_email: sender,
+        subject: subject,
+        body: body,
+        raw_eml: body.includes('From:') ? body : '',
+        auto_report: 0
+    });
+    if (data.success) {
+        EmailGuard.renderVerdictBox('verifier-result', data);
+        document.getElementById('verifier-result')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+        alert(data.error || 'Email scan failed.');
+    }
+}
+
 function setVerifierSample(type, text) {
     if (type === 'msg') {
         document.getElementById('verify-msg-input').value = text;

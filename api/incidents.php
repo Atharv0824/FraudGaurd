@@ -16,6 +16,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/constants.php';
+require_once __DIR__ . '/../auth/auth.php';
+require_once __DIR__ . '/../includes/WorkflowService.php';
+require_once __DIR__ . '/../includes/engine/autoload.php';
 
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -67,6 +70,7 @@ try {
         $sql = "SELECT id, reference_id, title, category, severity, status, 
                        amount_lost, currency, incident_date, reporter_name, 
                        is_anonymous, suspect_details, assigned_investigator, 
+                       assigned_officer_id, citizen_id, location, due_at, version,
                        risk_score, ip_address, created_at, updated_at
                 FROM incidents 
                 {$whereClause} 
@@ -108,10 +112,29 @@ try {
         $incidentDate = trim($input['incident_date'] ?? date('Y-m-d H:i:s'));
         $description = trim($input['description'] ?? '');
         $suspectDetails = trim($input['suspect_details'] ?? '');
+        $currentUser = currentUser();
+        $citizenId = $currentUser ? (int)$currentUser['id'] : null;
+        $location = trim($input['location'] ?? ($currentUser['location'] ?? 'India')) ?: 'India';
+
         $isAnonymous = !empty($input['is_anonymous']) ? 1 : 0;
-        $reporterName = $isAnonymous ? 'Confidential / Anonymous' : trim($input['reporter_name'] ?? '');
-        $reporterEmail = $isAnonymous ? null : trim($input['reporter_email'] ?? '');
-        $reporterPhone = $isAnonymous ? null : trim($input['reporter_phone'] ?? '');
+        $reporterName = $isAnonymous ? 'Confidential / Anonymous' : trim($input['reporter_name'] ?? ($currentUser['name'] ?? ''));
+        $reporterEmail = $isAnonymous ? null : trim($input['reporter_email'] ?? ($currentUser['email'] ?? ''));
+        $reporterPhone = $isAnonymous ? null : trim($input['reporter_phone'] ?? ($currentUser['phone'] ?? ''));
+        $fromScanRef = trim((string)($input['scan_ref'] ?? ''));
+
+        // Prevent duplicate complaint creation from the same detection record
+        $resultService = new \FraudGuard\Engine\DetectionResultService($pdo);
+        if ($fromScanRef !== '') {
+            $detRow = $resultService->getDetectionByRef($fromScanRef);
+            if ($detRow && !empty($detRow['linked_incident_ref'])) {
+                http_response_code(409);
+                echo json_encode([
+                    'success' => false,
+                    'error'   => "This detection ({$fromScanRef}) was already reported as Case {$detRow['linked_incident_ref']}."
+                ]);
+                exit;
+            }
+        }
 
         // Validation
         if (empty($title)) {
@@ -134,45 +157,57 @@ try {
             $severity = 'Medium';
         }
 
-        // Calculate dynamic risk score
+        // Calculate dynamic risk score & SLA due time
         $riskScore = calculateRiskScore($severity, $amountLost, $category);
         $referenceId = generateReferenceId();
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
         $now = date('Y-m-d H:i:s');
+        $dueHours = match ($severity) {
+            'Critical' => 12,
+            'High'     => 24,
+            'Medium'   => 48,
+            default    => 72,
+        };
+        $dueAt = date('Y-m-d H:i:s', strtotime("+{$dueHours} hours"));
 
         $stmt = $pdo->prepare("
             INSERT INTO incidents (
                 reference_id, title, category, severity, status, amount_lost, currency,
                 incident_date, reporter_name, reporter_email, reporter_phone, is_anonymous,
-                suspect_details, description, assigned_investigator, risk_score, ip_address, created_at, updated_at
+                suspect_details, description, assigned_investigator, risk_score, ip_address,
+                citizen_id, location, due_at, version, created_at, updated_at
             ) VALUES (
                 :ref, :title, :cat, :sev, 'New', :amount, :curr,
                 :date, :name, :email, :phone, :anon,
-                :suspect, :desc, 'Unassigned', :score, :ip, :created, :updated
+                :suspect, :desc, 'Unassigned', :score, :ip,
+                :citizen_id, :location, :due_at, 1, :created, :updated
             )
         ");
 
         $stmt->execute([
-            'ref' => $referenceId,
-            'title' => $title,
-            'cat' => $category,
-            'sev' => $severity,
-            'amount' => $amountLost,
-            'curr' => $currency,
-            'date' => $incidentDate,
-            'name' => $reporterName,
-            'email' => $reporterEmail,
-            'phone' => $reporterPhone,
-            'anon' => $isAnonymous,
-            'suspect' => $suspectDetails,
-            'desc' => $description,
-            'score' => $riskScore,
-            'ip' => $ip,
-            'created' => $now,
-            'updated' => $now
+            'ref'        => $referenceId,
+            'title'      => $title,
+            'cat'        => $category,
+            'sev'        => $severity,
+            'amount'     => $amountLost,
+            'curr'       => $currency,
+            'date'       => $incidentDate,
+            'name'       => $reporterName,
+            'email'      => $reporterEmail,
+            'phone'      => $reporterPhone,
+            'anon'       => $isAnonymous,
+            'suspect'    => $suspectDetails,
+            'desc'       => $description,
+            'score'      => $riskScore,
+            'ip'         => $ip,
+            'citizen_id' => $citizenId,
+            'location'   => $location,
+            'due_at'     => $dueAt,
+            'created'    => $now,
+            'updated'    => $now
         ]);
 
-        $incidentId = $pdo->lastInsertId();
+        $incidentId = (int)$pdo->lastInsertId();
 
         // Add timeline creation entry
         $noteStmt = $pdo->prepare("
@@ -180,7 +215,8 @@ try {
             VALUES (:id, :author, 'CREATED', :note, :date)
         ");
 
-        $initialNote = "Incident reported by " . ($isAnonymous ? 'Anonymous Victim' : ($reporterName ?: 'User')) . ". Priority assigned as {$severity} with Risk Score {$riskScore}/100.";
+        $actorName = $isAnonymous ? 'Anonymous Victim' : ($reporterName ?: 'Citizen');
+        $initialNote = "Request submitted by {$actorName} ({$location}). Priority: {$severity}, Risk Score: {$riskScore}/100.";
         $noteStmt->execute([
             'id' => $incidentId,
             'author' => 'System Engine',
@@ -188,17 +224,57 @@ try {
             'date' => $now
         ]);
 
+        // Record status history & send workflow notifications
+        $pdo->prepare("
+            INSERT INTO request_status_history
+                (request_id, updated_by, updated_by_name, updated_by_role, previous_status, new_status, remarks, created_at)
+            VALUES (?, ?, ?, ?, NULL, 'New', ?, ?)
+        ")->execute([
+            $incidentId,
+            $citizenId,
+            $actorName,
+            $currentUser ? $currentUser['role'] : 'citizen',
+            $initialNote,
+            $now,
+        ]);
+
+        $wf = new WorkflowService($pdo);
+        $wf->notifyAdmins(
+            'NEW_REQUEST_SUBMITTED',
+            "New Request #{$referenceId} Submitted",
+            "{$actorName} reported \"{$title}\" ({$severity} priority) from {$location}. Ready for officer assignment.",
+            $incidentId,
+            $referenceId
+        );
+        if ($citizenId !== null) {
+            $wf->notifyUser(
+                $citizenId,
+                'REQUEST_SUBMITTED',
+                "Request #{$referenceId} Received",
+                "Your request \"{$title}\" has been logged with status New. An administrator will assign an officer shortly.",
+                $incidentId,
+                $referenceId
+            );
+        }
+
+        if ($fromScanRef !== '') {
+            $resultService->linkIncident($fromScanRef, $referenceId);
+        }
+
         http_response_code(201);
         echo json_encode([
             'success' => true,
             'message' => 'Fraud incident filed successfully.',
             'data' => [
-                'id' => (int)$incidentId,
+                'id' => $incidentId,
                 'reference_id' => $referenceId,
                 'risk_score' => $riskScore,
                 'status' => 'New',
                 'severity' => $severity,
                 'category' => $category,
+                'location' => $location,
+                'due_at' => $dueAt,
+                'dashboard_url' => $currentUser ? getDashboardUrlForRole($currentUser['role']) : ('track.php?ref=' . urlencode($referenceId)),
                 'created_at' => $now
             ]
         ]);

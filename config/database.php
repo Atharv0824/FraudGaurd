@@ -4,6 +4,34 @@
  * Supports SQLite (Default out-of-the-box zero-configuration) and MySQL.
  */
 
+// Load optional root .env file without overriding OS environment variables
+(function (): void {
+    $envPath = __DIR__ . '/../.env';
+    if (!is_file($envPath) || !is_readable($envPath)) {
+        return;
+    }
+    $lines = @file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (!is_array($lines)) {
+        return;
+    }
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
+            continue;
+        }
+        [$k, $v] = explode('=', $line, 2);
+        $k = trim($k);
+        $v = trim($v);
+        if ((str_starts_with($v, '"') && str_ends_with($v, '"')) || (str_starts_with($v, "'") && str_ends_with($v, "'"))) {
+            $v = substr($v, 1, -1);
+        }
+        if ($k !== '' && getenv($k) === false && !isset($_ENV[$k])) {
+            putenv("{$k}={$v}");
+            $_ENV[$k] = $v;
+        }
+    }
+})();
+
 // Choose 'sqlite' or 'mysql' (Supports Environment variables for Cloud Hosting)
 define('DB_DRIVER', getenv('DB_DRIVER') ?: 'sqlite');
 
@@ -16,6 +44,8 @@ define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
 
 // SQLite Database Path
 define('DB_SQLITE_PATH', __DIR__ . '/../database/fraud_sentinel.sqlite');
+
+require_once __DIR__ . '/../includes/migrations.php';
 
 /**
  * Get the PDO Database Instance
@@ -52,6 +82,9 @@ function getDB(): PDO {
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]);
         }
+
+        // Ensure Fraud Detection Centre incremental tables exist
+        ensureFraudDetectionSchema($pdo);
 
         return $pdo;
     } catch (PDOException $e) {

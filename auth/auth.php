@@ -39,22 +39,20 @@ function initUsersTable(): void {
         );
     ");
 
-    // Ensure username column exists in pre-existing SQLite database
-    try {
-        $pdo->query("SELECT username FROM users LIMIT 1");
-    } catch (Throwable $e) {
+    // Ensure department, phone, location, account_status columns exist
+    $extraUserCols = [
+        'username'       => "ALTER TABLE users ADD COLUMN username VARCHAR(64) NULL",
+        'department'     => "ALTER TABLE users ADD COLUMN department VARCHAR(128) NULL DEFAULT 'General'",
+        'phone'          => "ALTER TABLE users ADD COLUMN phone VARCHAR(32) NULL",
+        'location'       => "ALTER TABLE users ADD COLUMN location VARCHAR(160) NULL",
+        'account_status' => "ALTER TABLE users ADD COLUMN account_status VARCHAR(32) NOT NULL DEFAULT 'active'",
+    ];
+    foreach ($extraUserCols as $col => $sql) {
         try {
-            $pdo->exec("ALTER TABLE users ADD COLUMN username VARCHAR(64) NULL");
-        } catch (Throwable $e2) {}
-    }
-
-    // Ensure department column exists in pre-existing SQLite database
-    try {
-        $pdo->query("SELECT department FROM users LIMIT 1");
-    } catch (Throwable $e) {
-        try {
-            $pdo->exec("ALTER TABLE users ADD COLUMN department VARCHAR(128) NULL DEFAULT 'General'");
-        } catch (Throwable $e2) {}
+            $pdo->query("SELECT {$col} FROM users LIMIT 1");
+        } catch (Throwable $e) {
+            try { $pdo->exec($sql); } catch (Throwable $e2) {}
+        }
     }
 
     // Seed or update Admin account
@@ -63,28 +61,123 @@ function initUsersTable(): void {
     
     if (!$adminUser) {
         $pdo->prepare("
-            INSERT INTO users (name, email, username, password, role, avatar, department) 
-            VALUES (?, ?, ?, ?, 'admin', 'A', 'National SOC Command')
+            INSERT INTO users (name, email, username, password, role, avatar, department, location, account_status) 
+            VALUES (?, ?, ?, ?, 'admin', 'A', 'National SOC Command', 'New Delhi HQ', 'active')
         ")->execute(['SOC System Administrator', 'admin@fraudguard.in', 'ADMIN-SOC-01', $adminHash]);
     } else {
-        // Ensure username is set
         if (empty($adminUser['username'])) {
             $pdo->prepare("UPDATE users SET username = 'ADMIN-SOC-01' WHERE id = ?")->execute([$adminUser['id']]);
         }
     }
 
-    // Seed sample investigator account for regular user testing
-    $sampleUser = $pdo->query("SELECT * FROM users WHERE email = 'investigator@fraudguard.in' LIMIT 1")->fetch();
-    if (!$sampleUser) {
-        $userHash = password_hash('User@1234', PASSWORD_BCRYPT);
-        $pdo->prepare("
-            INSERT INTO users (name, email, username, password, role, avatar, department) 
-            VALUES (?, ?, ?, ?, 'user', 'P', 'Cyber Crime Investigation Unit')
-        ")->execute(['Inspector Priya Nair', 'investigator@fraudguard.in', 'OFFICER-PRIYA', $userHash]);
+    // Seed Officer accounts & profiles (preserving investigator@fraudguard.in credentials!)
+    $officerSeeds = [
+        [
+            'name' => 'Inspector Priya Nair',
+            'email' => 'investigator@fraudguard.in',
+            'username' => 'OFFICER-PRIYA',
+            'password' => 'User@1234',
+            'avatar' => 'P',
+            'department' => 'Cyber Crime Investigation Unit',
+            'designation' => 'Senior Cyber Crime Inspector',
+            'service_area' => 'Mumbai / Maharashtra',
+            'availability' => 'available',
+            'phone' => '+91 98200 11201',
+        ],
+        [
+            'name' => 'ACP Arun Sharma',
+            'email' => 'officer.arun@fraudguard.in',
+            'username' => 'OFFICER-ARUN',
+            'password' => 'Officer@1234',
+            'avatar' => 'A',
+            'department' => 'Financial Fraud & SIM-Swap Wing',
+            'designation' => 'Assistant Commissioner of Police',
+            'service_area' => 'Pune / Western Zone',
+            'availability' => 'available',
+            'phone' => '+91 98220 33402',
+        ],
+        [
+            'name' => 'SI Kavita Rao',
+            'email' => 'officer.kavita@fraudguard.in',
+            'username' => 'OFFICER-KAVITA',
+            'password' => 'Officer@1234',
+            'avatar' => 'K',
+            'department' => 'Digital Forensics & UPI Cell',
+            'designation' => 'Sub-Inspector (Cyber Forensics)',
+            'service_area' => 'Bengaluru / Karnataka',
+            'availability' => 'available',
+            'phone' => '+91 98450 55603',
+        ],
+    ];
+
+    foreach ($officerSeeds as $off) {
+        $uStmt = $pdo->prepare("SELECT * FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1");
+        $uStmt->execute([$off['email']]);
+        $existingU = $uStmt->fetch();
+        if (!$existingU) {
+            $hash = password_hash($off['password'], PASSWORD_BCRYPT);
+            $pdo->prepare("
+                INSERT INTO users (name, email, username, password, role, avatar, department, phone, location, account_status)
+                VALUES (?, ?, ?, ?, 'officer', ?, ?, ?, ?, 'active')
+            ")->execute([
+                $off['name'], $off['email'], $off['username'], $hash,
+                $off['avatar'], $off['department'], $off['phone'], $off['service_area']
+            ]);
+            $uid = (int)$pdo->lastInsertId();
+        } else {
+            $uid = (int)$existingU['id'];
+            if (($existingU['role'] ?? '') === 'user') {
+                $pdo->prepare("UPDATE users SET role = 'officer', location = COALESCE(location, ?) WHERE id = ?")
+                    ->execute([$off['service_area'], $uid]);
+            }
+        }
+
+        $oStmt = $pdo->prepare("SELECT id FROM officers WHERE user_id = ? LIMIT 1");
+        $oStmt->execute([$uid]);
+        if (!$oStmt->fetch()) {
+            $pdo->prepare("
+                INSERT INTO officers (user_id, officer_code, designation, department, service_area, availability, max_active_cases)
+                VALUES (?, ?, ?, ?, ?, ?, 12)
+            ")->execute([$uid, $off['username'], $off['designation'], $off['department'], $off['service_area'], $off['availability']]);
+        }
+    }
+
+    // Seed sample Citizen accounts
+    $citizenSeeds = [
+        ['Rahul Mehta', 'citizen@fraudguard.in', 'CITIZEN-RAHUL', 'Citizen@1234', '+91 98190 44100', 'Mumbai, Maharashtra'],
+        ['Sunita Aggarwal', 'sunita.citizen@fraudguard.in', 'CITIZEN-SUNITA', 'Citizen@1234', '+91 98110 55621', 'New Delhi'],
+    ];
+    foreach ($citizenSeeds as $cz) {
+        $cStmt = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1");
+        $cStmt->execute([$cz[1]]);
+        if (!$cStmt->fetch()) {
+            $pdo->prepare("
+                INSERT INTO users (name, email, username, password, role, avatar, department, phone, location, account_status)
+                VALUES (?, ?, ?, ?, 'citizen', ?, 'Registered Citizen', ?, ?, 'active')
+            ")->execute([$cz[0], $cz[1], $cz[2], password_hash($cz[3], PASSWORD_BCRYPT), strtoupper(substr($cz[0], 0, 1)), $cz[4], $cz[5]]);
+        }
     }
 }
 
 initUsersTable();
+
+/**
+ * Normalize legacy 'user' role to 'citizen' cleanly
+ */
+function normalizeUserRole(?string $role): string {
+    $r = strtolower(trim((string)$role));
+    if ($r === 'admin') return 'admin';
+    if ($r === 'officer') return 'officer';
+    return 'citizen';
+}
+
+function getDashboardUrlForRole(string $role): string {
+    return match (normalizeUserRole($role)) {
+        'admin'   => 'dashboard.php',
+        'officer' => 'officer-dashboard.php',
+        default   => 'citizen-dashboard.php',
+    };
+}
 
 /**
  * Enforce authentication: redirects to login if not authenticated
@@ -96,6 +189,40 @@ function requireLogin(string $redirect = 'login.php'): array {
         exit;
     }
     return $_SESSION['user'] ?? [];
+}
+
+/**
+ * Enforce Role-Based Access Control on Web Pages
+ */
+function requireRole(array $allowedRoles, string $loginRedirect = 'login.php'): array {
+    $user = requireLogin($loginRedirect);
+    $role = normalizeUserRole($user['role'] ?? 'citizen');
+    if (!in_array($role, $allowedRoles, true)) {
+        header('Location: ' . getDashboardUrlForRole($role) . '?msg=unauthorized_area');
+        exit;
+    }
+    return $user;
+}
+
+/**
+ * Enforce Role-Based Access Control on JSON API Endpoints
+ */
+function requireApiRole(array $allowedRoles): array {
+    $user = currentUser();
+    if (!$user) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'Authentication required. Please sign in.']);
+        exit;
+    }
+    $role = normalizeUserRole($user['role'] ?? 'citizen');
+    if (!in_array($role, $allowedRoles, true)) {
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'Access denied: insufficient role permissions.']);
+        exit;
+    }
+    return $user;
 }
 
 /**
@@ -136,6 +263,10 @@ function loginUser(string $identifier, string $password, ?string $requiredRole =
         return ['success' => false, 'error' => 'No account found with this ID or Email.'];
     }
 
+    if (($row['account_status'] ?? 'active') !== 'active') {
+        return ['success' => false, 'error' => 'This account is currently suspended or inactive. Contact Administrator.'];
+    }
+
     // Check password (also support legacy password for backward compatibility)
     $passwordValid = password_verify($password, $row['password']);
     if (!$passwordValid && $row['role'] === 'admin') {
@@ -149,8 +280,10 @@ function loginUser(string $identifier, string $password, ?string $requiredRole =
         return ['success' => false, 'error' => 'Incorrect password. Please verify and try again.'];
     }
 
+    $normalizedRole = normalizeUserRole($row['role']);
+
     // Role check if logging in via role-specific portal
-    if ($requiredRole !== null && $row['role'] !== $requiredRole) {
+    if ($requiredRole !== null && $normalizedRole !== $requiredRole) {
         if ($requiredRole === 'admin') {
             return ['success' => false, 'error' => 'Access denied: This portal is strictly restricted to SOC Administrators.'];
         }
@@ -165,25 +298,29 @@ function loginUser(string $identifier, string $password, ?string $requiredRole =
 
     $_SESSION['user_id'] = $row['id'];
     $_SESSION['user']    = [
-        'id'         => $row['id'],
+        'id'         => (int)$row['id'],
         'name'       => $row['name'],
         'email'      => $row['email'],
         'username'   => $row['username'] ?? '',
-        'role'       => $row['role'],
+        'role'       => $normalizedRole,
         'department' => $row['department'] ?? 'General',
+        'phone'      => $row['phone'] ?? '',
+        'location'   => $row['location'] ?? '',
         'avatar'     => strtoupper(substr($row['name'], 0, 1)),
     ];
 
-    return ['success' => true, 'role' => $row['role'], 'user' => $_SESSION['user']];
+    return ['success' => true, 'role' => $normalizedRole, 'user' => $_SESSION['user']];
 }
 
 /**
- * Register a new user
+ * Register a new citizen user
  */
-function registerUser(string $name, string $email, string $password): array {
+function registerUser(string $name, string $email, string $password, string $phone = '', string $location = ''): array {
     $pdo = getDB();
     $name = trim($name);
     $email = strtolower(trim($email));
+    $phone = trim($phone);
+    $location = trim($location);
 
     // Check duplicate
     $exists = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1");
@@ -194,22 +331,39 @@ function registerUser(string $name, string $email, string $password): array {
 
     $hash = password_hash($password, PASSWORD_BCRYPT);
     $avatar = strtoupper(substr($name, 0, 1));
-    $stmt = $pdo->prepare("INSERT INTO users (name, email, password, role, avatar, department) VALUES (?, ?, ?, 'user', ?, 'Cyber Defense Member')");
-    $stmt->execute([$name, $email, $hash, $avatar]);
+    $username = 'CITIZEN-' . strtoupper(bin2hex(random_bytes(3)));
+    $stmt = $pdo->prepare("
+        INSERT INTO users (name, email, username, password, role, avatar, department, phone, location, account_status)
+        VALUES (?, ?, ?, ?, 'citizen', ?, 'Registered Citizen', ?, ?, 'active')
+    ");
+    $stmt->execute([$name, $email, $username, $hash, $avatar, $phone ?: null, $location ?: null]);
 
-    // Auto-login new user
-    $newId = $pdo->lastInsertId();
+    // Auto-login new citizen user
+    $newId = (int)$pdo->lastInsertId();
     $_SESSION['user_id'] = $newId;
     $_SESSION['user'] = [
         'id'         => $newId,
         'name'       => $name,
         'email'      => $email,
-        'role'       => 'user',
-        'department' => 'Cyber Defense Member',
+        'username'   => $username,
+        'role'       => 'citizen',
+        'department' => 'Registered Citizen',
+        'phone'      => $phone,
+        'location'   => $location,
         'avatar'     => $avatar
     ];
 
-    return ['success' => true];
+    // Notify admins of new citizen registration
+    $admins = $pdo->query("SELECT id FROM users WHERE role = 'admin'")->fetchAll(PDO::FETCH_COLUMN);
+    $notifStmt = $pdo->prepare("
+        INSERT INTO notifications (recipient_id, notification_type, title, message, is_read, created_at)
+        VALUES (?, 'NEW_CITIZEN_REGISTERED', 'New Citizen Registered', ?, 0, CURRENT_TIMESTAMP)
+    ");
+    foreach ($admins as $admId) {
+        $notifStmt->execute([(int)$admId, "New citizen account created: {$name} ({$email})."]);
+    }
+
+    return ['success' => true, 'role' => 'citizen', 'user' => $_SESSION['user']];
 }
 
 /**

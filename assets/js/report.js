@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const formData = new FormData(reportForm);
             const payload = {
+                scan_ref: formData.get('scan_ref') || null,
                 title: formData.get('title'),
                 category: formData.get('category'),
                 severity: formData.get('severity'),
@@ -57,7 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 is_anonymous: anonCheckbox?.checked ? 1 : 0,
                 reporter_name: formData.get('reporter_name'),
                 reporter_email: formData.get('reporter_email'),
-                reporter_phone: formData.get('reporter_phone')
+                reporter_phone: formData.get('reporter_phone'),
+                location: formData.get('location') || ''
             };
 
             submitBtn.disabled = true;
@@ -135,8 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <a href="track.php?ref=${incident.reference_id}" class="btn-fg-primary px-4 py-2">
                         <i class="bi bi-clock-history me-1"></i>Track Investigation Docket
                     </a>
-                    <a href="dashboard.php" class="btn-fg-navy px-4 py-2">
-                        <i class="bi bi-speedometer2 me-1"></i>Open SOC Monitor
+                    <a href="${incident.dashboard_url || 'citizen-dashboard.php'}" class="btn-fg-navy px-4 py-2">
+                        <i class="bi bi-speedometer2 me-1"></i>Open My Portal
                     </a>
                     <button type="button" class="btn-fg-outline px-3 py-2" onclick="location.reload()">
                         <i class="bi bi-plus-circle me-1"></i>File Another Incident

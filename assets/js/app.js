@@ -238,6 +238,111 @@ const App = {
             .replace(/'/g, '&#039;');
     },
 
+    csrfToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    },
+
+    async postJson(url, payload) {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': this.csrfToken()
+            },
+            body: JSON.stringify(payload)
+        });
+        return await res.json();
+    },
+
+    getRiskLevelBadge(level) {
+        switch ((level || '').toLowerCase()) {
+            case 'critical':
+                return `<span class="badge badge-sev-critical"><i class="bi bi-exclamation-octagon-fill me-1"></i>Critical Risk</span>`;
+            case 'high':
+                return `<span class="badge badge-sev-high"><i class="bi bi-exclamation-triangle-fill me-1"></i>High Risk</span>`;
+            case 'medium':
+                return `<span class="badge badge-sev-medium"><i class="bi bi-shield-exclamation me-1"></i>Medium Risk</span>`;
+            case 'inconclusive':
+                return `<span class="badge badge-status-neutral"><i class="bi bi-question-circle me-1"></i>Inconclusive</span>`;
+            default:
+                return `<span class="badge badge-status-resolved"><i class="bi bi-shield-check me-1"></i>Low Risk</span>`;
+        }
+    },
+
+    /**
+     * Standardized renderer for FraudDetectionEngine result objects
+     */
+    renderDetectionReport(containerId, data) {
+        const el = document.getElementById(containerId);
+        if (!el || !data) return;
+
+        const level = (data.risk_level || 'Low').toLowerCase();
+        const boxState = (level === 'critical' || level === 'high') ? 'danger' : (level === 'medium' ? 'suspicious' : 'safe');
+        const evList = (data.evidence || []).map(ev => {
+            const sev = (ev.severity || 'Info').toLowerCase();
+            const badge = sev === 'critical' ? 'bg-danger' : (sev === 'high' ? 'bg-warning text-dark' : (sev === 'medium' ? 'bg-primary' : 'bg-secondary'));
+            return `
+                <div class="p-2 rounded bg-white border mb-2">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
+                        <strong class="small" style="color: var(--fg-navy-primary);">${this.escapeHtml(ev.title)}</strong>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="badge bg-light text-dark border" style="font-size: 0.68rem;">${this.escapeHtml(ev.source || 'local')}</span>
+                            <span class="badge ${badge}" style="font-size: 0.68rem;">${this.escapeHtml(ev.severity || 'Info')}${ev.weight ? ' (+' + ev.weight + ')' : ''}</span>
+                        </div>
+                    </div>
+                    <div class="small text-secondary">${this.escapeHtml(ev.detail)}</div>
+                </div>
+            `;
+        }).join('');
+
+        const scanRef = data.scan_ref || '';
+        const reportBtn = scanRef
+            ? `<a href="index.php?from_detection=${encodeURIComponent(scanRef)}#report-section" class="btn btn-sm btn-danger fw-semibold">
+                    <i class="bi bi-flag-fill me-1"></i>REPORT THIS SUSPICIOUS ACTIVITY
+               </a>`
+            : '';
+
+        el.className = `verifier-result-box ${boxState}`;
+        el.style.display = 'block';
+        el.innerHTML = `
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        ${this.getRiskLevelBadge(data.risk_level)}
+                        ${scanRef ? `<span class="badge badge-status-neutral font-monospace">${this.escapeHtml(scanRef)}</span>` : ''}
+                    </div>
+                    <h6 class="fw-bold mb-0" style="color: var(--fg-navy-primary);">${this.escapeHtml(data.summary || 'Analysis Complete')}</h6>
+                </div>
+                <div class="text-end">
+                    <div class="small text-secondary fw-semibold">Risk Score</div>
+                    <div class="d-flex align-items-center gap-2 justify-content-end">
+                        ${this.getRiskMeter(data.risk_score)}
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="small fw-bold text-uppercase mb-2" style="color: var(--fg-navy-primary); letter-spacing: 0.04em;">Detected Evidence &amp; Indicators</div>
+                ${evList || '<div class="small text-secondary">No specific evidence entries recorded.</div>'}
+            </div>
+
+            <div class="p-3 rounded bg-white border mb-3 small">
+                <strong style="color: var(--fg-navy-primary);"><i class="bi bi-shield-check text-success me-1"></i>Recommended Action:</strong>
+                <span class="text-secondary">${this.escapeHtml(data.recommended_action || '')}</span>
+            </div>
+
+            ${data.disclaimer ? `<div class="small text-muted mb-3"><i class="bi bi-info-circle me-1"></i>${this.escapeHtml(data.disclaimer)}</div>` : ''}
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+                <div class="small text-secondary">Analyzed: ${this.escapeHtml(data.analyzed_at || '')}</div>
+                <div class="d-flex gap-2 flex-wrap">
+                    ${scanRef ? `<a href="detection-history.php?scan_ref=${encodeURIComponent(scanRef)}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i>View in History</a>` : ''}
+                    ${reportBtn}
+                </div>
+            </div>
+        `;
+    },
+
     /**
      * Interactive Fraud Verification Algorithm for Indian Scenarios
      */

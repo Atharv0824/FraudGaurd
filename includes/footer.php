@@ -23,11 +23,16 @@
                 <h6>Platform</h6>
                 <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
                     <li><a href="index.php"><i class="bi bi-chevron-right me-1 small"></i>Home</a></li>
-                    <li><a href="index.php#check-fraud"><i class="bi bi-chevron-right me-1 small"></i>Verify Indicator</a></li>
+                    <li><a href="fraud-detection.php"><i class="bi bi-chevron-right me-1 small"></i>Detection Centre</a></li>
+                    <li><a href="email-guard.php"><i class="bi bi-chevron-right me-1 small"></i>Gmail &amp; Email Guard</a></li>
+                    <li><a href="qr-scanner.php"><i class="bi bi-chevron-right me-1 small"></i>QR Fraud Detector</a></li>
+                    <li><a href="url-checker.php"><i class="bi bi-chevron-right me-1 small"></i>URL Inspector</a></li>
+                    <li><a href="phone-upi-checker.php"><i class="bi bi-chevron-right me-1 small"></i>Phone &amp; UPI Checker</a></li>
+                    <li><a href="image-analyzer.php"><i class="bi bi-chevron-right me-1 small"></i>Screenshot Analyzer</a></li>
+                    <li><a href="detection-history.php"><i class="bi bi-chevron-right me-1 small"></i>Detection History</a></li>
                     <li><a href="index.php#report-section"><i class="bi bi-chevron-right me-1 small"></i>Report Incident</a></li>
                     <li><a href="track.php"><i class="bi bi-chevron-right me-1 small"></i>Track Case Status</a></li>
-                    <li><a href="dashboard.php"><i class="bi bi-chevron-right me-1 small"></i>SOC Monitor</a></li>
-                    <li><a href="analytics.php"><i class="bi bi-chevron-right me-1 small"></i>Threat Analytics</a></li>
+                    <li><a href="<?= htmlspecialchars(!empty($portalUrl) ? $portalUrl : 'login.php') ?>"><i class="bi bi-chevron-right me-1 small"></i><?= htmlspecialchars(!empty($isAuth) ? $portalLabel : 'Citizen Portal') ?></a></li>
                 </ul>
             </div>
 
@@ -98,7 +103,11 @@
 <!-- Bootstrap 5.3 JS Bundle -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Core App JS -->
+<!-- GSAP Motion Choreography (Native OS Scroll — Zero Wheel Hijacking) -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+<!-- Core App JS & Motion Choreography -->
 <script src="assets/js/app.js"></script>
+<script src="assets/js/motion.js"></script>
 </body>
 </html>

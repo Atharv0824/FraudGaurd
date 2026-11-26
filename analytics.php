@@ -37,21 +37,21 @@ $topRisk = $pdo->query("
 
 <div class="container-fluid px-lg-4 py-3">
     <!-- Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2 border-bottom" style="border-color: var(--fg-border) !important;">
-        <div>
+    <div class="fg-page-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="position-relative" style="z-index: 2;">
             <div class="d-flex align-items-center gap-2 mb-1">
                 <span class="live-beacon"></span>
-                <span class="small fw-bold text-uppercase" style="color: var(--fg-accent-green); letter-spacing: 0.05em;">Strategic Threat Intelligence</span>
-                <span class="badge badge-status-neutral small">Indian Financial Grid</span>
+                <span class="small fw-bold text-uppercase" style="color: #6EE7B7; letter-spacing: 0.05em;">Strategic Threat Intelligence</span>
+                <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 small">Indian Financial Grid</span>
             </div>
-            <h2 class="h3 fw-bold mb-0" style="color: var(--fg-navy-primary);">Fraud Exposure & Threat Vector Analytics</h2>
+            <h2 class="h3 fw-bold mb-0">Fraud Exposure &amp; Threat Vector Analytics</h2>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 position-relative" style="z-index: 2;">
             <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
                 <i class="bi bi-printer me-1"></i>Print Report
             </button>
-            <a href="dashboard.php" class="btn-fg-primary btn-sm py-1 px-3">
-                <i class="bi bi-speedometer2 me-1"></i>Open SOC Monitor
+            <a href="<?= htmlspecialchars(getDashboardUrlForRole($user['role'] ?? 'citizen')) ?>" class="btn-fg-primary btn-sm py-1 px-3">
+                <i class="bi bi-speedometer2 me-1"></i><?= ($user['role'] ?? '') === 'admin' ? 'Open Admin Console' : 'Back to My Dashboard' ?>
             </a>
         </div>
     </div>
@@ -134,9 +134,15 @@ $topRisk = $pdo->query("
                                     ₹<?= number_format($cs['total_exposure'], 2) ?>
                                 </td>
                                 <td class="text-end">
-                                    <a href="dashboard.php?category=<?= urlencode($cs['category']) ?>" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.8rem;">
-                                        <i class="bi bi-funnel me-1"></i>Filter In Feed
-                                    </a>
+                                    <?php if (($user['role'] ?? '') === 'admin'): ?>
+                                        <a href="dashboard.php?category=<?= urlencode($cs['category']) ?>" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.8rem;">
+                                            <i class="bi bi-funnel me-1"></i>Filter In Feed
+                                        </a>
+                                    <?php else: ?>
+                                        <a href="track.php" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.8rem;">
+                                            <i class="bi bi-search me-1"></i>Track Docket
+                                        </a>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -178,9 +184,15 @@ $topRisk = $pdo->query("
                             <td class="font-monospace text-end fw-bold" style="color: var(--fg-accent-green);">₹<?= number_format($tr['amount_lost'], 2) ?></td>
                             <td><span class="badge badge-status-neutral"><?= htmlspecialchars($tr['status']) ?></span></td>
                             <td class="text-end">
-                                <a href="dashboard.php?search=<?= urlencode($tr['reference_id']) ?>" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Inspect Docket">
-                                    <i class="bi bi-arrow-right"></i>
-                                </a>
+                                <?php if (($user['role'] ?? '') === 'admin'): ?>
+                                    <a href="dashboard.php?search=<?= urlencode($tr['reference_id']) ?>" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Inspect Docket">
+                                        <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                <?php else: ?>
+                                    <a href="track.php?ref=<?= urlencode($tr['reference_id']) ?>" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Track Docket">
+                                        <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

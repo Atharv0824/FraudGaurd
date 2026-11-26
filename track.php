@@ -35,15 +35,17 @@ if (!empty($ref)) {
 
 <div class="container px-lg-4 py-4">
     <!-- Header -->
-    <div class="text-center mb-5">
-        <span class="badge badge-status-investigating px-3 py-1 mb-2 text-uppercase">Public Investigation Tracking</span>
-        <h1 class="display-6 fw-bold mb-2" style="color: var(--fg-navy-primary);">Track Investigation Docket Status</h1>
-        <p class="text-secondary mx-auto" style="max-width: 620px;">
-            Enter your official cryptographic Case Reference ID (e.g. <code>FRD-2026-A83F12</code>) to check the active investigation lifecycle, assigned cyber cell officer, and timeline logs.
-        </p>
+    <div class="fg-page-banner text-center mb-5">
+        <div class="position-relative" style="z-index: 2;">
+            <span class="badge bg-white bg-opacity-10 text-info border border-white border-opacity-25 px-3 py-1 mb-2 text-uppercase">Public Investigation Tracking</span>
+            <h1 class="display-6 fw-bold mb-2">Track Investigation Docket Status</h1>
+            <p class="mx-auto mb-0" style="max-width: 620px;">
+                Enter your official cryptographic Case Reference ID (e.g. <code>FRD-2026-A83F12</code>) to check the active investigation lifecycle, assigned cyber cell officer, and timeline logs.
+            </p>
+        </div>
 
         <!-- Search Bar -->
-        <form method="GET" action="track.php" class="row justify-content-center g-2 mt-3">
+        <form method="GET" action="track.php" class="row justify-content-center g-2 mt-4 position-relative" style="z-index: 2;">
             <div class="col-md-7 col-lg-5">
                 <div class="input-group">
                     <span class="input-group-text bg-white border" style="border-color: var(--fg-border); color: var(--fg-text-muted);"><i class="bi bi-hash"></i></span>
@@ -57,11 +59,11 @@ if (!empty($ref)) {
         </form>
 
         <?php if (empty($ref)): ?>
-            <div class="mt-3 text-secondary small">
+            <div class="mt-3 small position-relative" style="z-index: 2; color: #B4C6D4;">
                 <span>Try sample case reference:</span>
-                <a href="track.php?ref=FRD-2026-A83F12" class="font-monospace text-primary fw-bold ms-1 me-2">FRD-2026-A83F12</a>
-                <a href="track.php?ref=FRD-2026-H82K19" class="font-monospace text-primary fw-bold me-2">FRD-2026-H82K19</a>
-                <a href="track.php?ref=FRD-2026-D44B56" class="font-monospace text-primary fw-bold">FRD-2026-D44B56</a>
+                <a href="track.php?ref=FRD-2026-A83F12" class="font-monospace text-info fw-bold ms-1 me-2">FRD-2026-A83F12</a>
+                <a href="track.php?ref=FRD-2026-H82K19" class="font-monospace text-info fw-bold me-2">FRD-2026-H82K19</a>
+                <a href="track.php?ref=FRD-2026-D44B56" class="font-monospace text-info fw-bold">FRD-2026-D44B56</a>
             </div>
         <?php endif; ?>
     </div>

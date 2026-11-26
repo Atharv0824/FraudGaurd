@@ -195,3 +195,21 @@ function generateReferenceId(): string {
     $rand = strtoupper(bin2hex(random_bytes(3))); // 6 hex chars
     return "FRD-{$year}-{$rand}";
 }
+
+// Central Fraud Detection Engine Configurable Risk Thresholds
+const DETECTION_RISK_THRESHOLDS = [
+    'low_max'      => 29,
+    'medium_max'   => 59,
+    'high_max'     => 79,
+    'critical_min' => 80,
+];
+
+const DETECTION_TYPES = [
+    'email_auto'   => ['label' => 'Gmail Auto Scan', 'icon' => 'bi-google'],
+    'email_manual' => ['label' => 'Manual Email / EML', 'icon' => 'bi-envelope-exclamation'],
+    'qr'           => ['label' => 'QR Code Scan', 'icon' => 'bi-qr-code-scan'],
+    'url'          => ['label' => 'URL Investigation', 'icon' => 'bi-link-45deg'],
+    'phone'        => ['label' => 'Phone Number Check', 'icon' => 'bi-telephone'],
+    'upi'          => ['label' => 'UPI ID Check', 'icon' => 'bi-wallet2'],
+    'image'        => ['label' => 'Payment Screenshot / Image', 'icon' => 'bi-image'],
+];
