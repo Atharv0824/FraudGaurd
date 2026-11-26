@@ -1,0 +1,12 @@
+.gemini/
+.agents/
+*.log
+scratch/
+/test_*.php
+setup_*.ps1
+config/.app_key
+config/.app_secret.key
+uploads/evidence/*
+!uploads/evidence/.htaccess
+.env
+vendor/

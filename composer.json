@@ -1,0 +1,25 @@
+{
+    "name": "fraudguard/sentinel-platform",
+    "description": "FraudGuard - Digital Fraud Reporting, Automated Threat Detection & SOC Incident Monitoring Platform",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "ext-json": "*",
+        "ext-openssl": "*",
+        "ext-curl": "*",
+        "ext-fileinfo": "*",
+        "ext-mbstring": "*"
+    },
+    "suggest": {
+        "google/apiclient": "Official Google API PHP Client for Gmail API & Cloud Pub/Sub",
+        "giggsey/libphonenumber-for-php": "Google libphonenumber port for international/Indian phone validation",
+        "thiagoalessio/tesseract_ocr": "PHP wrapper for Tesseract OCR engine",
+        "khanamiryan/qrcode-detector-decoder": "Server-side PHP QR code decoder fallback"
+    },
+    "autoload": {
+        "psr-4": {
+            "FraudGuard\\Engine\\": "includes/engine/"
+        }
+    }
+}
