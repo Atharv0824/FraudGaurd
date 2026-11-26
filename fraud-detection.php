@@ -187,7 +187,7 @@ $indStats = $pdo->query("
                 <p class="text-secondary small flex-grow-1">
                     Review past investigation reports, filter by risk tier or module, and escalate any suspicious finding directly into the official incident reporting docket with 1 click.
                 </p>
-                <div class="d-flex gap-2 mt-2">
+                <div class="d-flex gap-2 flex-wrap mt-2">
                     <a href="detection-history.php" class="btn-fg-outline btn-sm flex-grow-1">View History</a>
                     <?php if ($isAdmin): ?>
                         <a href="admin-threat-intel.php" class="btn-fg-danger btn-sm flex-grow-1">Admin Intel</a>

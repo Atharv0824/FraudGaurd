@@ -47,7 +47,7 @@ if (!empty($ref)) {
         <!-- Search Bar -->
         <form method="GET" action="track.php" class="row justify-content-center g-2 mt-4 position-relative" style="z-index: 2;">
             <div class="col-md-7 col-lg-5">
-                <div class="input-group">
+                <div class="input-group fg-input-stack">
                     <span class="input-group-text bg-white border" style="border-color: var(--fg-border); color: var(--fg-text-muted);"><i class="bi bi-hash"></i></span>
                     <input type="text" name="ref" class="form-control form-control-fg font-monospace text-uppercase" 
                            placeholder="FRD-2026-XXXXXX" value="<?= htmlspecialchars($ref) ?>" required>
@@ -142,11 +142,11 @@ if (!empty($ref)) {
                             <div class="progress" style="height: 10px; background-color: #E2E8EC;">
                                 <div class="progress-bar <?= $barColor ?> progress-bar-striped progress-bar-animated" role="progressbar" style="width: <?= $progressPct ?>%"></div>
                             </div>
-                            <div class="d-flex justify-content-between text-secondary small mt-2 font-monospace" style="font-size: 0.75rem;">
+                            <div class="d-flex justify-content-between flex-wrap gap-2 text-secondary small mt-2 font-monospace" style="font-size: 0.75rem;">
                                 <span>Report Ingested</span>
-                                <span>Triage & Verification</span>
+                                <span>Triage &amp; Verification</span>
                                 <span>Active SOC Analysis</span>
-                                <span>Mitigation & Resolution</span>
+                                <span>Mitigation &amp; Resolution</span>
                             </div>
                         </div>
 

@@ -144,10 +144,10 @@ $isDetectionPage = in_array($currentPage, $detectionPages, true);
 
 <!-- Main Brand Navigation Bar (sticky-top placed on outer header so it sticks across the viewport) -->
 <header class="sticky-top" style="z-index: 1030;">
-    <nav class="navbar navbar-expand-lg navbar-fg py-2" id="main-nav">
-        <div class="container-fluid px-lg-4">
+    <nav class="navbar navbar-expand-xl navbar-fg py-2" id="main-nav">
+        <div class="container-fluid px-3 px-lg-4">
             <!-- Brand Logo -->
-            <a class="navbar-brand d-flex align-items-center me-3 me-xl-4 py-0" href="index.php" title="FraudGuard Digital Defense">
+            <a class="navbar-brand d-flex align-items-center me-2 me-xxl-4 py-0" href="index.php" title="FraudGuard Digital Defense">
                 <img src="assets/img/fraudguard-logo-dark.svg" alt="FraudGuard Logo" class="navbar-brand-img">
             </a>
 
@@ -158,8 +158,8 @@ $isDetectionPage = in_array($currentPage, $detectionPages, true);
 
             <!-- Navigation Links & User Controls -->
             <div class="collapse navbar-collapse" id="navbarContent">
-                <!-- Left Nav Links - strictly single-line, no awkward wrapping -->
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
+                <!-- Left Nav Links - single-line at xl+ desktop, clean drawer below 1200px -->
+                <ul class="navbar-nav me-auto mb-2 mb-xl-0 align-items-xl-center gap-xl-1">
                     <li class="nav-item">
                         <a class="nav-link-fg <?= $currentPage === 'index.php' ? 'active' : '' ?>" href="index.php">
                             <i class="bi bi-house-door me-1"></i>Home
@@ -246,8 +246,8 @@ $isDetectionPage = in_array($currentPage, $detectionPages, true);
                     </li>
                 </ul>
 
-                <!-- Right Side Controls: Single-line Flex -->
-                <div class="d-flex align-items-center gap-2 flex-nowrap mt-3 mt-lg-0">
+                <!-- Right Side Controls: Wraps cleanly inside mobile drawer, single-line on xl+ -->
+                <div class="d-flex align-items-center gap-2 flex-wrap flex-xl-nowrap mt-3 mt-xl-0">
                     <!-- Helpline 1930 Pill -->
                     <a href="tel:1930" class="nav-helpline-pill text-nowrap" title="National Cyber Crime Reporting Helpline (Toll-Free 24x7)">
                         <i class="bi bi-telephone-fill text-warning"></i>
