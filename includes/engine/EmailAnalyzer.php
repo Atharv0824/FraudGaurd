@@ -537,6 +537,39 @@ class EmailAnalyzer
         $sufficient = ($senderEmail !== '' || $subject !== '' || $body !== '');
         $scored = $this->scorer->score($evidence, $sufficient);
 
+        // Check whether sender is a verified official organization domain
+        $isOfficialSender = false;
+        if ($senderDomain !== '') {
+            foreach (self::BRAND_DOMAIN_MAP as $brandInfo) {
+                if ($this->matchesOfficialDomain($senderDomain, $brandInfo['domains'])) {
+                    $isOfficialSender = true;
+                    break;
+                }
+            }
+        }
+
+        // Auto-extract any UPI VPAs / deceptive handles in body
+        if (preg_match_all('/\b([a-z0-9.\-_]{3,50}@[a-z0-9]{2,20})\b/i', $body, $vpaMatches)) {
+            foreach (array_slice(array_unique($vpaMatches[1]), 0, 5) as $foundUpi) {
+                $lowUpi = strtolower($foundUpi);
+                if (!str_contains($lowUpi, '.com') && !str_contains($lowUpi, '.in') && !str_contains($lowUpi, '.org') && !str_contains($lowUpi, '.xyz')) {
+                    if (preg_match('/(refund|cashback|helpline|support|kyc|prize|army|customs|escrow)/i', $lowUpi)) {
+                        $evidence[] = RiskScoringService::evidence(
+                            'email_scam_upi_' . md5($lowUpi),
+                            'upi_fraud',
+                            'High',
+                            "Suspicious UPI Payment Address in Email ({$lowUpi})",
+                            "Email references suspicious UPI ID '{$lowUpi}'. Never pay or enter UPI PIN to receive refunds.",
+                            40,
+                            'local_engine',
+                            $lowUpi
+                        );
+                    }
+                }
+            }
+            $scored = $this->scorer->score($evidence, $sufficient);
+        }
+
         arsort($categoryScores);
         $topCat = array_key_first($categoryScores);
         if (($categoryScores[$topCat] ?? 0) === 0) {
@@ -549,6 +582,10 @@ class EmailAnalyzer
         $score = $scored['risk_score'];
         $level = $scored['risk_level'];
 
+        if ($sufficient && $score < 30 && !$isOfficialSender) {
+            $level = 'Unverified';
+        }
+
         if ($score >= 60) {
             $verdict  = 'FRAUD_DETECTED';
             $isFraud  = true;
@@ -559,11 +596,16 @@ class EmailAnalyzer
             $isFraud  = false;
             $headline = 'SUSPICIOUS EMAIL — Verify Independently Before Acting';
             $guidance = 'Check the sender domain and links carefully. Contact the organization only through its official app or website.';
+        } elseif ($level === 'Unverified') {
+            $verdict  = 'UNVERIFIED';
+            $isFraud  = false;
+            $headline = 'Unverified Sender — Exercise Caution (No Threat Signatures Triggered)';
+            $guidance = 'No known phishing signatures triggered, but sender is not a verified official bank/govt domain. Stay cautious with links or payment requests.';
         } else {
             $verdict  = 'SAFE';
             $isFraud  = false;
-            $headline = 'Low Risk According to Automated Checks';
-            $guidance = 'No known phishing or scam signatures were triggered. Stay cautious with unexpected links or payment requests.';
+            $headline = 'Low Risk — Verified Official Domain';
+            $guidance = 'Sender matches a recognized official domain and no phishing signatures were triggered.';
         }
 
         $redFlags = array_values(array_map(

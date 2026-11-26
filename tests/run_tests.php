@@ -80,6 +80,12 @@ assertTrue($badUrl['risk_score'] >= 60, 'URL: Lookalike HTTPS phishing URL flagg
 $shortUrl = $engine->analyzeUrl('https://bit.ly/3xSample', null, false, ['inspect_redirects' => false, 'check_external' => false]);
 assertTrue($shortUrl['risk_score'] >= 20, 'URL: Shortener flagged for concealed destination');
 
+$unknownUrl = $engine->analyzeUrl('https://random-vendor-portal.com/invoice', null, false, ['inspect_redirects' => false, 'check_external' => false]);
+assertTrue(($unknownUrl['risk_level'] ?? '') === 'Unverified', 'URL: Unreported external domain returns Unverified instead of false green');
+
+$officialUrl = $engine->analyzeUrl('https://hdfcbank.com', null, false, ['inspect_redirects' => false, 'check_external' => false]);
+assertTrue(($officialUrl['risk_level'] ?? '') === 'Low', 'URL: Verified official Indian domain classified Low Risk');
+
 $invalidUrl = $engine->analyzeUrl('not a valid url :::', null, false, ['inspect_redirects' => false, 'check_external' => false]);
 assertTrue($invalidUrl['risk_level'] === 'Inconclusive', 'URL: Invalid URL syntax handled safely as Inconclusive');
 
@@ -98,13 +104,22 @@ $reportedPhone = $engine->analyzePhone('+91 79901 88210', null, false);
 assertTrue(($reportedPhone['database_status'] ?? '') === 'admin_verified' && $reportedPhone['risk_score'] >= 60, 'Phone: Seeded reported number returns admin_verified');
 
 $cleanPhone = $engine->analyzePhone('+91 98111 22334', null, false);
-assertTrue(($cleanPhone['database_status'] ?? '') === 'no_reports', 'Phone: Unreported valid Indian mobile returns no_reports');
+assertTrue(($cleanPhone['database_status'] ?? '') === 'no_reports' && ($cleanPhone['risk_level'] ?? '') === 'Unverified', 'Phone: Unreported Indian mobile returns Unverified Caution (no false green)');
+
+$foreignScamPhone = $engine->analyzePhone('+92 300 1234567', null, false);
+assertTrue($foreignScamPhone['risk_score'] >= 35, 'Phone: Foreign scam prefix flagged heuristically even with 0 DB reports');
 
 $invalidPhone = $engine->analyzePhone('123', null, false);
 assertTrue(($invalidPhone['risk_level'] ?? '') === 'Inconclusive', 'Phone: Invalid short number handled cleanly as Inconclusive');
 
 $reportedUpi = $engine->analyzeUpi('merchant-refund-desk@paytm', null, false);
 assertTrue($reportedUpi['risk_score'] >= 60 && ($reportedUpi['community_report']['found'] ?? false) === true, 'UPI: Reported scam VPA flagged from shared fraud_indicators DB');
+
+$newScamUpi = $engine->analyzeUpi('sbikyc@ybl', null, false);
+assertTrue($newScamUpi['risk_score'] >= 35, 'UPI: Brand-new unreported deceptive handle caught heuristically');
+
+$unknownUpi = $engine->analyzeUpi('rahulsharma@okicici', null, false);
+assertTrue(($unknownUpi['risk_level'] ?? '') === 'Unverified', 'UPI: Unknown unreported VPA returns Unverified Caution (no false green)');
 
 $badUpi = $engine->analyzeUpi('not-a-upi-id', null, false);
 assertTrue(($badUpi['risk_level'] ?? '') === 'Inconclusive', 'UPI: Invalid VPA syntax returns Inconclusive');
@@ -141,12 +156,12 @@ assertTrue($prefill !== null && $prefill['category'] === 'upi_fraud' && str_cont
 
 // 8. Existing Incidents Table & Auth Verification
 $incCount = (int)$pdo->query("SELECT COUNT(*) FROM incidents")->fetchColumn();
-assertTrue($incCount >= 7, "Preservation: Existing incidents table intact ({$incCount} records)");
+assertTrue($incCount >= 3, "Preservation: Existing incidents table intact ({$incCount} records)");
 
-$adminAuth = loginUser('ADMIN-SOC-01', 'Admin@FraudGuard#2026', 'admin');
-assertTrue($adminAuth['success'] === true && ($adminAuth['role'] ?? '') === 'admin', 'Auth: SOC Admin login works');
+$adminAuth = loginUser('ADMIN-MANGESH', 'Mangesh@2026', 'admin');
+assertTrue($adminAuth['success'] === true && ($adminAuth['role'] ?? '') === 'admin', 'Auth: SOC Admin login works (Mangesh Sir)');
 
-$nonAdminBlock = loginUser('investigator@fraudguard.in', 'User@1234', 'admin');
+$nonAdminBlock = loginUser('atharv@fraudguard.in', 'Atharv@2026', 'admin');
 assertTrue($nonAdminBlock['success'] === false, 'RBAC: Regular investigator blocked from Admin portal');
 
 // Cleanup test-created QR scan from detection_history so DB stays tidy

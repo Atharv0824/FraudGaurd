@@ -652,6 +652,12 @@ a:hover {
     color: #8C5911;
 }
 
+.verifier-result-box.unverified {
+    background-color: #F4F7FA;
+    border: 1px solid #CBD5E1;
+    color: #1E293B;
+}
+
 .verifier-result-box.danger {
     background-color: var(--fg-danger-light);
     border: 1px solid #F5B8B8;

@@ -56,6 +56,10 @@ const EmailGuard = {
             cssState = 'suspicious';
             iconHtml = '<i class="bi bi-exclamation-triangle-fill text-warning fs-3"></i>';
             badgeClass = 'badge-sev-medium';
+        } else if (level === 'unverified' || level === 'inconclusive') {
+            cssState = 'unverified';
+            iconHtml = '<i class="bi bi-shield-exclamation text-secondary fs-3"></i>';
+            badgeClass = 'bg-secondary-subtle text-dark border';
         }
 
         const auth = a.auth || {};
@@ -212,23 +216,44 @@ const EmailGuard = {
 
         this.loadIntegrationStatus();
         this.loadSavedEmailHistory();
+    },
 
-        const connectBtn = document.getElementById('btn-connect-gmail');
-        connectBtn?.addEventListener('click', (e) => {
-            if (!this.oauthConfigured) {
-                e.preventDefault();
-                const panel = document.getElementById('eg-api-config-panel');
-                if (panel && !panel.classList.contains('show')) {
-                    bootstrap.Collapse.getOrCreateInstance(panel).show();
-                }
-                const msgEl = document.getElementById('eg-config-save-msg');
-                if (msgEl) {
-                    msgEl.className = 'small text-danger fw-semibold';
-                    msgEl.textContent = 'Enter a valid Google OAuth Client ID (.apps.googleusercontent.com) and Client Secret first, then click Encrypt & Save Configuration.';
-                }
-                setTimeout(() => document.getElementById('cfg-google-client-id')?.focus(), 200);
+    async connectMailbox(e) {
+        e.preventDefault();
+        const email = document.getElementById('imap-email')?.value.trim() || '';
+        const appPassword = document.getElementById('imap-app-pass')?.value.trim() || '';
+        const imapHost = document.getElementById('imap-host')?.value.trim() || '';
+        const msgEl = document.getElementById('eg-imap-msg');
+        const btn = document.getElementById('btn-imap-submit');
+        if (!email || !appPassword) return;
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Connecting...';
+        try {
+            const data = await App.postJson('api/gmail_oauth.php', {
+                action: 'connect_imap',
+                email,
+                app_password: appPassword,
+                imap_host: imapHost
+            });
+            if (msgEl) {
+                msgEl.className = data.success ? 'small text-success fw-semibold' : 'small text-danger fw-semibold';
+                msgEl.textContent = data.success ? data.message : (data.error || 'Connection failed.');
             }
-        });
+            if (data.success) {
+                document.getElementById('imap-app-pass').value = '';
+                await this.loadIntegrationStatus();
+                await this.scanConnectedGmail();
+            }
+        } catch (err) {
+            if (msgEl) {
+                msgEl.className = 'small text-danger fw-semibold';
+                msgEl.textContent = 'Could not reach mailbox connection endpoint.';
+            }
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-plug me-1"></i>Connect &amp; Sync';
+        }
     },
 
     async loadIntegrationStatus() {
@@ -238,75 +263,40 @@ const EmailGuard = {
             if (!st.success) return;
 
             this.oauthConfigured = Boolean(st.oauth_configured);
-
-            const uriEl = document.getElementById('eg-redirect-uri');
-            if (uriEl) uriEl.textContent = st.redirect_uri;
-
-            const cidEl = document.getElementById('cfg-google-client-id');
-            if (cidEl && st.google_client_id) cidEl.value = st.google_client_id;
-
-            const topicEl = document.getElementById('cfg-pubsub-topic');
-            if (topicEl && st.pubsub_topic) topicEl.value = st.pubsub_topic;
+            this.gmailConnected = Boolean(st.gmail_connected);
 
             const gmailBadge = document.getElementById('eg-gmail-badge');
-            const monBadge   = document.getElementById('eg-monitor-badge');
-            const geminiBadge = document.getElementById('eg-gemini-badge');
             const connectBtn = document.getElementById('btn-connect-gmail');
+            const imapBtn    = document.getElementById('btn-open-imap');
+            const imapPanel  = document.getElementById('eg-imap-panel');
             const discBtn    = document.getElementById('btn-disconnect-gmail');
             const controls   = document.getElementById('eg-gmail-controls');
-
-            this.gmailConnected = Boolean(st.gmail_connected);
 
             if (gmailBadge) {
                 if (st.gmail_connected) {
                     gmailBadge.className = 'badge bg-success';
                     gmailBadge.textContent = `Connected: ${st.gmail_address}`;
-                } else if (st.connection_status === 'expired' || st.connection_status === 'revoked') {
-                    gmailBadge.className = 'badge bg-danger';
-                    gmailBadge.textContent = `Gmail ${st.connection_status} (Reconnect)`;
-                } else if (st.oauth_configured) {
-                    gmailBadge.className = 'badge bg-warning text-dark';
-                    gmailBadge.textContent = 'OAuth Ready (Click Connect Gmail)';
                 } else {
                     gmailBadge.className = 'badge bg-secondary';
-                    gmailBadge.textContent = 'Gmail OAuth Not Configured';
-                }
-            }
-
-            if (monBadge) {
-                if (st.gmail_connected && st.monitoring_mode === 'pubsub' && st.watch_state?.is_active) {
-                    monBadge.className = 'badge bg-primary';
-                    monBadge.textContent = `Auto-Monitor: Cloud Pub/Sub Active`;
-                } else if (st.gmail_connected && st.monitoring_mode === 'polling' && st.watch_state?.is_active) {
-                    monBadge.className = 'badge bg-info text-dark';
-                    monBadge.textContent = `Auto-Monitor: Scheduled Cron Polling`;
-                } else {
-                    monBadge.className = 'badge bg-light text-dark border';
-                    monBadge.textContent = 'Auto-Monitor: Manual / Not Configured';
-                }
-            }
-
-            if (geminiBadge) {
-                if (st.gemini_configured) {
-                    geminiBadge.className = 'badge bg-primary';
-                    geminiBadge.innerHTML = '<i class="bi bi-stars me-1"></i>Gemini AI: Active';
-                } else {
-                    geminiBadge.className = 'badge bg-light text-dark border';
-                    geminiBadge.textContent = 'Gemini AI: Optional (Local Engine Active)';
+                    gmailBadge.textContent = 'Optional: Connect Mailbox';
                 }
             }
 
             if (st.gmail_connected) {
                 connectBtn?.classList.add('d-none');
+                imapBtn?.classList.add('d-none');
+                imapPanel?.classList.remove('show');
                 discBtn?.classList.remove('d-none');
                 controls?.classList.remove('d-none');
             } else {
-                connectBtn?.classList.remove('d-none');
+                // Only display Google OAuth button if Admin pre-configured OAuth keys
+                connectBtn?.classList.toggle('d-none', !this.oauthConfigured);
+                imapBtn?.classList.remove('d-none');
                 discBtn?.classList.add('d-none');
                 controls?.classList.add('d-none');
             }
         } catch (err) {
-            console.error('Failed to load Gmail status:', err);
+            console.error('Failed to load mailbox status:', err);
         }
     },
 
@@ -657,8 +647,9 @@ const EmailGuard = {
             const lvl = a.risk_level || 'Low';
             const isDanger = (lvl === 'Critical' || lvl === 'High');
             const isSusp = (lvl === 'Medium');
-            const cardBorder = isDanger ? '#C74646' : (isSusp ? '#D99027' : '#B8DACB');
-            const cardBg = isDanger ? '#FDF5F5' : (isSusp ? '#FFFBF2' : '#F6FBF8');
+            const isUnverified = (lvl === 'Unverified' || lvl === 'Inconclusive');
+            const cardBorder = isDanger ? '#C74646' : (isSusp ? '#D99027' : (isUnverified ? '#CBD5E1' : '#B8DACB'));
+            const cardBg = isDanger ? '#FDF5F5' : (isSusp ? '#FFFBF2' : (isUnverified ? '#F8FAFC' : '#F6FBF8'));
 
             const realIdx = this.feedItems.indexOf(data);
             return `

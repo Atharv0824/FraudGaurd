@@ -55,107 +55,48 @@ function initUsersTable(): void {
         }
     }
 
-    // Seed or update Admin account
+    // Seed Admin account (Mangesh Sir) if no admin exists
     $adminUser = $pdo->query("SELECT * FROM users WHERE role = 'admin' LIMIT 1")->fetch();
-    $adminHash = password_hash('Admin@FraudGuard#2026', PASSWORD_BCRYPT);
-    
     if (!$adminUser) {
+        $adminHash = password_hash('Mangesh@2026', PASSWORD_BCRYPT);
         $pdo->prepare("
             INSERT INTO users (name, email, username, password, role, avatar, department, location, account_status) 
-            VALUES (?, ?, ?, ?, 'admin', 'A', 'National SOC Command', 'New Delhi HQ', 'active')
-        ")->execute(['SOC System Administrator', 'admin@fraudguard.in', 'ADMIN-SOC-01', $adminHash]);
-    } else {
-        if (empty($adminUser['username'])) {
-            $pdo->prepare("UPDATE users SET username = 'ADMIN-SOC-01' WHERE id = ?")->execute([$adminUser['id']]);
-        }
+            VALUES (?, ?, ?, ?, 'admin', 'M', 'National SOC Command', 'Mumbai HQ', 'active')
+        ")->execute(['Mangesh Sir', 'mangesh@fraudguard.in', 'ADMIN-MANGESH', $adminHash]);
     }
 
-    // Seed Officer accounts & profiles (preserving investigator@fraudguard.in credentials!)
-    $officerSeeds = [
-        [
-            'name' => 'Inspector Priya Nair',
-            'email' => 'investigator@fraudguard.in',
-            'username' => 'OFFICER-PRIYA',
-            'password' => 'User@1234',
-            'avatar' => 'P',
-            'department' => 'Cyber Crime Investigation Unit',
-            'designation' => 'Senior Cyber Crime Inspector',
-            'service_area' => 'Mumbai / Maharashtra',
-            'availability' => 'available',
-            'phone' => '+91 98200 11201',
-        ],
-        [
-            'name' => 'ACP Arun Sharma',
-            'email' => 'officer.arun@fraudguard.in',
-            'username' => 'OFFICER-ARUN',
-            'password' => 'Officer@1234',
-            'avatar' => 'A',
-            'department' => 'Financial Fraud & SIM-Swap Wing',
-            'designation' => 'Assistant Commissioner of Police',
-            'service_area' => 'Pune / Western Zone',
-            'availability' => 'available',
-            'phone' => '+91 98220 33402',
-        ],
-        [
-            'name' => 'SI Kavita Rao',
-            'email' => 'officer.kavita@fraudguard.in',
-            'username' => 'OFFICER-KAVITA',
-            'password' => 'Officer@1234',
-            'avatar' => 'K',
-            'department' => 'Digital Forensics & UPI Cell',
-            'designation' => 'Sub-Inspector (Cyber Forensics)',
-            'service_area' => 'Bengaluru / Karnataka',
-            'availability' => 'available',
-            'phone' => '+91 98450 55603',
-        ],
-    ];
-
-    foreach ($officerSeeds as $off) {
-        $uStmt = $pdo->prepare("SELECT * FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1");
-        $uStmt->execute([$off['email']]);
-        $existingU = $uStmt->fetch();
-        if (!$existingU) {
-            $hash = password_hash($off['password'], PASSWORD_BCRYPT);
+    // Seed default Investigator account (Atharv) if no officers exist
+    $hasOfficer = (int)$pdo->query("SELECT COUNT(*) FROM officers")->fetchColumn();
+    if ($hasOfficer === 0) {
+        $offStmt = $pdo->prepare("SELECT * FROM users WHERE LOWER(email) = 'atharv@fraudguard.in' LIMIT 1");
+        $offStmt->execute();
+        $offRow = $offStmt->fetch();
+        if (!$offRow) {
             $pdo->prepare("
                 INSERT INTO users (name, email, username, password, role, avatar, department, phone, location, account_status)
-                VALUES (?, ?, ?, ?, 'officer', ?, ?, ?, ?, 'active')
+                VALUES (?, ?, ?, ?, 'officer', 'A', ?, ?, ?, 'active')
             ")->execute([
-                $off['name'], $off['email'], $off['username'], $hash,
-                $off['avatar'], $off['department'], $off['phone'], $off['service_area']
+                'Atharv', 'atharv@fraudguard.in', 'OFFICER-ATHARV',
+                password_hash('Atharv@2026', PASSWORD_BCRYPT),
+                'Cyber Fraud Investigation Unit', '+91 98200 11201', 'Mumbai / Maharashtra'
             ]);
             $uid = (int)$pdo->lastInsertId();
         } else {
-            $uid = (int)$existingU['id'];
-            if (($existingU['role'] ?? '') === 'user') {
-                $pdo->prepare("UPDATE users SET role = 'officer', location = COALESCE(location, ?) WHERE id = ?")
-                    ->execute([$off['service_area'], $uid]);
-            }
+            $uid = (int)$offRow['id'];
         }
-
-        $oStmt = $pdo->prepare("SELECT id FROM officers WHERE user_id = ? LIMIT 1");
-        $oStmt->execute([$uid]);
-        if (!$oStmt->fetch()) {
-            $pdo->prepare("
-                INSERT INTO officers (user_id, officer_code, designation, department, service_area, availability, max_active_cases)
-                VALUES (?, ?, ?, ?, ?, ?, 12)
-            ")->execute([$uid, $off['username'], $off['designation'], $off['department'], $off['service_area'], $off['availability']]);
-        }
+        $pdo->prepare("
+            INSERT INTO officers (user_id, officer_code, designation, department, service_area, availability, max_active_cases)
+            VALUES (?, 'OFFICER-ATHARV', 'Senior Cyber Crime Investigator', 'Cyber Fraud Investigation Unit', 'Mumbai / Maharashtra', 'available', 12)
+        ")->execute([$uid]);
     }
 
-    // Seed sample Citizen accounts
-    $citizenSeeds = [
-        ['Rahul Mehta', 'citizen@fraudguard.in', 'CITIZEN-RAHUL', 'Citizen@1234', '+91 98190 44100', 'Mumbai, Maharashtra'],
-        ['Sunita Aggarwal', 'sunita.citizen@fraudguard.in', 'CITIZEN-SUNITA', 'Citizen@1234', '+91 98110 55621', 'New Delhi'],
-    ];
-    foreach ($citizenSeeds as $cz) {
-        $cStmt = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1");
-        $cStmt->execute([$cz[1]]);
-        if (!$cStmt->fetch()) {
-            $pdo->prepare("
-                INSERT INTO users (name, email, username, password, role, avatar, department, phone, location, account_status)
-                VALUES (?, ?, ?, ?, 'citizen', ?, 'Registered Citizen', ?, ?, 'active')
-            ")->execute([$cz[0], $cz[1], $cz[2], password_hash($cz[3], PASSWORD_BCRYPT), strtoupper(substr($cz[0], 0, 1)), $cz[4], $cz[5]]);
-        }
+    // Seed default Citizen account (Yash) if no citizens exist
+    $hasCitizen = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE LOWER(role) IN ('citizen', 'user')")->fetchColumn();
+    if ($hasCitizen === 0) {
+        $pdo->prepare("
+            INSERT INTO users (name, email, username, password, role, avatar, department, phone, location, account_status)
+            VALUES (?, ?, ?, ?, 'citizen', 'Y', 'Registered Citizen', ?, ?, 'active')
+        ")->execute(['Yash', 'yash@fraudguard.in', 'CITIZEN-YASH', password_hash('Yash@2026', PASSWORD_BCRYPT), '+91 98190 44100', 'Mumbai, Maharashtra']);
     }
 }
 
@@ -267,14 +208,7 @@ function loginUser(string $identifier, string $password, ?string $requiredRole =
         return ['success' => false, 'error' => 'This account is currently suspended or inactive. Contact Administrator.'];
     }
 
-    // Check password (also support legacy password for backward compatibility)
     $passwordValid = password_verify($password, $row['password']);
-    if (!$passwordValid && $row['role'] === 'admin') {
-        // Fallback for Admin@1234
-        if ($password === 'Admin@1234' || $password === 'Admin@FraudGuard#2026') {
-            $passwordValid = true;
-        }
-    }
 
     if (!$passwordValid) {
         return ['success' => false, 'error' => 'Incorrect password. Please verify and try again.'];

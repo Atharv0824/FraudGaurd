@@ -10,6 +10,7 @@
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../includes/gmail_service.php';
+require_once __DIR__ . '/../includes/imap_service.php';
 require_once __DIR__ . '/../auth/auth.php';
 
 $pdo = getDB();
@@ -48,15 +49,10 @@ try {
         exit;
     }
 
-    $auth = gmailGetActiveConnectionAndToken($pdo, $userId);
-    if (!empty($auth['error'])) {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'error' => $auth['error']]);
-        exit;
-    }
-
-    $token = $auth['token'];
-    $conn  = $auth['connection'];
+    // Check if active connection is IMAP (Email + App Password) vs Google OAuth
+    $connStmt = $pdo->prepare("SELECT * FROM email_connections WHERE provider IN ('gmail', 'imap') AND status = 'connected' " . ($userId !== null ? "AND (user_id = ? OR user_id IS NULL) " : "") . "ORDER BY updated_at DESC, id DESC LIMIT 1");
+    $connStmt->execute($userId !== null ? [$userId] : []);
+    $directConn = $connStmt->fetch();
 
     $limit     = max(1, min(15, (int)($_GET['limit'] ?? $jsonInput['limit'] ?? 8)));
     $pageToken = trim((string)($_GET['page_token'] ?? $jsonInput['page_token'] ?? ''));
@@ -66,6 +62,74 @@ try {
         'date_from' => trim((string)($_GET['date_from'] ?? $jsonInput['date_from'] ?? '')),
         'date_to'   => trim((string)($_GET['date_to'] ?? $jsonInput['date_to'] ?? '')),
     ];
+
+    if ($directConn && ($directConn['provider'] ?? '') === 'imap') {
+        $appPass = fg_decrypt($directConn['encrypted_access_token'] ?? '');
+        $host = fg_decrypt($directConn['encrypted_refresh_token'] ?? '') ?: imapGuessHostFromEmail($directConn['email_address']);
+        $imap = new SimpleImapClient();
+        $connRes = $imap->connect($host, 993, $directConn['email_address'], $appPass);
+        if (!$connRes['success']) {
+            http_response_code(502);
+            echo json_encode(['success' => false, 'error' => $connRes['error']]);
+            exit;
+        }
+        try {
+            if ($action === 'list') {
+                $uids = $imap->listRecentIds($limit, $filters);
+                $items = [];
+                foreach ($uids as $uid) {
+                    $meta = $imap->fetchHeaderMeta($uid);
+                    if ($meta) {
+                        $items[] = $meta;
+                    }
+                }
+                echo json_encode([
+                    'success'         => true,
+                    'gmail_address'   => $directConn['email_address'],
+                    'query'           => 'IMAP INBOX (' . $host . ')',
+                    'next_page_token' => null,
+                    'messages'        => $items,
+                ]);
+                exit;
+            }
+
+            $autoReport = ($_GET['auto_report'] ?? $jsonInput['auto_report'] ?? '0') === '1';
+            $selectedIds = $jsonInput['message_ids'] ?? [];
+            $targetUids = (is_array($selectedIds) && count($selectedIds) > 0)
+                ? array_slice(array_values(array_filter(array_map('strval', $selectedIds))), 0, 15)
+                : $imap->listRecentIds($limit, $filters);
+
+            $results = [];
+            foreach ($targetUids as $uid) {
+                $scannedItem = imapFetchAndScanMessage($pdo, $imap, $directConn, $uid, $autoReport);
+                if ($scannedItem !== null) {
+                    $results[] = $scannedItem;
+                }
+            }
+            $pdo->prepare("UPDATE email_connections SET last_sync_at = CURRENT_TIMESTAMP WHERE id = ?")->execute([$directConn['id']]);
+            echo json_encode([
+                'success'         => true,
+                'mode'            => 'imap_live',
+                'gmail_address'   => $directConn['email_address'],
+                'scanned'         => count($results),
+                'next_page_token' => null,
+                'results'         => $results,
+            ]);
+            exit;
+        } finally {
+            $imap->close();
+        }
+    }
+
+    $auth = gmailGetActiveConnectionAndToken($pdo, $userId);
+    if (!empty($auth['error'])) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => $auth['error']]);
+        exit;
+    }
+
+    $token = $auth['token'];
+    $conn  = $auth['connection'];
 
     // Mode A: List message headers for selective scanning
     if ($action === 'list') {

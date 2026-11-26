@@ -291,17 +291,61 @@ class URLAnalyzer
             }
         }
 
-        // 9. Suspicious phishing keywords in host/path
-        if (!$matchedOfficial && preg_match('/\b(kyc|verify|update|login|signin|netbanking|refund|cashback|reward|claim|unlock|block|suspend|apk)\b/i', $host . $path, $kwm)) {
+        // 9. Suspicious phishing keywords in host/path (handles hyphenated or concatenated words)
+        if (!$matchedOfficial && preg_match('/(kyc|pan[\-_]?update|aadhaar|echallan|parivahan|discom|bijli|netbank|verify|login|signin|refund|cashback|reward|claim|unlock|suspend|wallet[\-_]?connect)/i', $host . $path, $kwm)) {
             $ev = RiskScoringService::evidence(
                 'url_phish_keywords',
                 'kyc_phishing',
                 'Medium',
                 "Phishing / Credential Keywords in URL ('{$kwm[1]}')",
-                "URL path or domain contains sensitive action keywords ('{$kwm[1]}') frequently seen in credential-harvesting and fake KYC links.",
-                20,
+                "URL path or domain contains sensitive action keywords ('{$kwm[1]}') frequently seen in credential-harvesting and fake KYC/challan links.",
+                26,
                 'local_engine',
                 $normalizedUrl,
+                'url_lexical'
+            );
+            $evidence[] = $ev;
+            $localIndicators[] = $ev['title'];
+        }
+
+        // 9b. Disposable free hosting / tunneling platforms abused for zero-cost phishing kits
+        $freeHostPatterns = [
+            'ngrok-free.app', 'ngrok.io', 'trycloudflare.com', 'serveo.net', 'duckdns.org',
+            '000webhostapp.com', 'sites.google.com', 'blogspot.com', 'wixsite.com',
+            'firebaseapp.com', 'web.app', 'pages.dev', 'vercel.app', 'netlify.app', 'github.io'
+        ];
+        if (!$matchedOfficial) {
+            foreach ($freeHostPatterns as $fh) {
+                if ($normDomain === $fh || str_ends_with($normDomain, '.' . $fh)) {
+                    $ev = RiskScoringService::evidence(
+                        'url_disposable_hosting',
+                        'phishing',
+                        'High',
+                        "Hosted on Free / Disposable Hosting Platform ({$fh})",
+                        "Legitimate banks, UPI apps, and government agencies never host login or payment portals on free platforms like '{$fh}'.",
+                        34,
+                        'local_engine',
+                        $normDomain,
+                        'url_domain_rep'
+                    );
+                    $evidence[] = $ev;
+                    $localIndicators[] = $ev['title'];
+                    break;
+                }
+            }
+        }
+
+        // 9c. Excessive hyphens in domain label (e.g. sbi-kyc-update-portal.com)
+        if (!$matchedOfficial && substr_count($normDomain, '-') >= 2) {
+            $ev = RiskScoringService::evidence(
+                'url_excessive_hyphens',
+                'phishing',
+                'Medium',
+                'Multi-Hyphen Deceptive Domain Structure',
+                "Domain '{$normDomain}' contains multiple hyphens, commonly used to imitate multi-word official banking portals.",
+                20,
+                'local_engine',
+                $normDomain,
                 'url_lexical'
             );
             $evidence[] = $ev;
@@ -460,11 +504,18 @@ class URLAnalyzer
 
         $scored = $this->scorer->score($evidence, true);
 
+        // Only official recognized domains get a green Low Risk badge; unknown domains get Unverified
+        if (!$matchedOfficial && $scored['risk_score'] < 30 && !$community['found'] && empty($incidentMentions)) {
+            $scored['risk_level'] = 'Unverified';
+            $scored['classification'] = 'unverified_domain';
+        }
+
         $recommended = match ($scored['risk_level']) {
             'Critical' => 'Do NOT open this link or enter credentials/OTP. Block the domain and report it immediately via FraudGuard.',
             'High'     => 'Avoid visiting this URL. Verify the service independently by typing the official website address directly into your browser.',
             'Medium'   => 'Proceed with extreme caution. Inspect the domain spelling carefully and never submit banking details or install files.',
-            default    => 'No high-risk local phishing signatures were found, though absence of alerts never guarantees safety. Always verify the domain before entering sensitive data.',
+            'Unverified' => 'This domain is not on FraudGuard\'s verified official whitelist and has no prior reports yet. Verify the exact domain before signing in or paying.',
+            default    => 'Recognized official domain with no high-risk phishing indicators.',
         };
 
         return [

@@ -75,6 +75,63 @@ class PhoneAnalyzer
                 'local_engine',
                 $e164
             );
+        } else {
+            // Heuristic checks for brand-new / unreported scam callers
+            $ccNum = ltrim((string)$parsed['country_code'], '+');
+            $highScamForeignCcs = ['92', '855', '84', '95', '234', '880', '62'];
+            if ($ccNum !== '91' && in_array($ccNum, $highScamForeignCcs, true)) {
+                $evidence[] = RiskScoringService::evidence(
+                    'phone_high_risk_foreign_cc',
+                    'international_scam',
+                    'High',
+                    "High-Risk International Origin ({$parsed['country_label']})",
+                    "Foreign prefix {$parsed['country_code']} is frequently abused in WhatsApp DP fraud, fake courier/customs, and 'Digital Arrest' scam calls targeting Indian users.",
+                    42,
+                    'local_engine',
+                    $e164,
+                    'phone_heuristics'
+                );
+            } elseif ($ccNum !== '91') {
+                $evidence[] = RiskScoringService::evidence(
+                    'phone_foreign_origin',
+                    'international_scam',
+                    'Medium',
+                    "International Caller Origin ({$parsed['country_label']})",
+                    "Call originates outside India ({$parsed['country_code']}). Indian banks, police, and government bodies never call from foreign numbers.",
+                    32,
+                    'local_engine',
+                    $e164,
+                    'phone_heuristics'
+                );
+            }
+
+            $nat = (string)$parsed['national_digits'];
+            if (preg_match('/^140\d{7}$/', $nat)) {
+                $evidence[] = RiskScoringService::evidence(
+                    'phone_telemarketer_140',
+                    'spam_telemarketing',
+                    'Medium',
+                    'TRAI 140 Telemarketing / Bulk Spam Series',
+                    "Prefix '140' is reserved for commercial telemarketers and frequently abused for unsolicited loan/KYC spam calls.",
+                    30,
+                    'local_engine',
+                    $e164,
+                    'phone_heuristics'
+                );
+            }
+            if (preg_match('/(\d)\1{5,}/', $nat) || str_contains('98765432101234567890', $nat)) {
+                $evidence[] = RiskScoringService::evidence(
+                    'phone_synthetic_pattern',
+                    'validation',
+                    'Medium',
+                    'Synthetic / Repeated Digit Pattern',
+                    "Digits '{$nat}' follow a repetitive or sequential pattern often used in placeholder or spoofed caller IDs.",
+                    30,
+                    'local_engine',
+                    $e164,
+                    'phone_heuristics'
+                );
+            }
         }
 
         // Database lookup
@@ -172,21 +229,39 @@ class PhoneAnalyzer
             );
         }
 
-        $sufficient = $dbLookup['found'] || !empty($incidentMentions) || !empty($extStatus['flagged']);
+        $hasHeuristics = false;
+        foreach ($evidence as $ev) {
+            if (($ev['weight'] ?? 0) > 0) {
+                $hasHeuristics = true;
+                break;
+            }
+        }
+
+        $sufficient = $dbLookup['found'] || !empty($incidentMentions) || !empty($extStatus['flagged']) || $hasHeuristics;
         $scored = $this->scorer->score($evidence, $sufficient);
 
         if (!$sufficient) {
-            // Valid format with zero reports: explicitly inform user it's clean-in-DB / no evidence of fraud
-            $scored['risk_level'] = 'Low';
-            $scored['classification'] = 'no_reports_found';
+            if ($parsed['is_official_helpline']) {
+                $scored['risk_level'] = 'Low';
+                $scored['classification'] = 'verified_helpline';
+            } else {
+                // NEVER return a fake green "Low Risk / Safe" signal for unknown unreported phone numbers
+                $scored['risk_level'] = 'Unverified';
+                $scored['classification'] = 'unverified_no_reports';
+            }
         }
 
-        $recommended = match ($dbStatus) {
-            'admin_verified' => 'Do NOT engage, share OTP, install remote apps, or transfer funds to callers using this number. Block and report to 1930 if contacted.',
-            'multiple_complaints', 'previously_reported' => 'Exercise high caution. Independently verify the caller through official customer care numbers on your card or bank website.',
-            'disputed' => 'Previous reports for this number were disputed. Verify independently before taking financial action.',
-            default => 'No reports found in FraudGuard. Still never share OTP, UPI PIN, or Aadhaar/banking credentials over phone calls.',
+        $recommended = match ($scored['risk_level']) {
+            'Critical' => 'Do NOT engage, share OTP, install remote apps, or transfer funds. Block and report to 1930 / cybercrime.gov.in immediately.',
+            'High'     => 'Strong fraud risk indicators detected. Do not share OTP/bank details and verify independently via official channels.',
+            'Medium'   => 'Exercise caution. Unsolicited foreign/telemarketing callers claiming bank, police, or parcel authority are high risk.',
+            'Unverified' => 'No prior reports exist in FraudGuard yet — this does NOT mean the number is safe. Scammers rotate new SIMs daily; never share OTP, UPI PIN, or install apps.',
+            default => 'Recognized official helpline format. Still verify inbound caller spoofing if someone called you.',
         };
+
+        $verdictLabel = $scored['risk_level'] === 'Unverified'
+            ? 'Unverified (0 Prior Reports — Exercise Caution)'
+            : "{$scored['risk_level']} Risk ({$scored['risk_score']}/100)";
 
         return [
             'detection_type'             => 'phone',
@@ -205,7 +280,7 @@ class PhoneAnalyzer
             'evidence'                   => $scored['evidence'],
             'external_reputation_status' => $extStatus,
             'recommended_action'         => $recommended,
-            'summary'                    => "Phone {$e164} ({$parsed['country_label']}): " . str_replace('_', ' ', ucfirst($dbStatus)) . ($dbLookup['found'] ? " — {$dbLookup['total_reports']} report(s), {$dbLookup['verified_reports']} verified." : '.'),
+            'summary'                    => "Phone {$e164} ({$parsed['country_label']}): {$verdictLabel}" . ($dbLookup['found'] ? " — {$dbLookup['total_reports']} report(s), {$dbLookup['verified_reports']} verified." : '.'),
             'disclaimer'                 => $scored['disclaimer'],
             'analyzed_at'                => date('Y-m-d H:i:s'),
         ];
