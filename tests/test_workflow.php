@@ -50,15 +50,15 @@ $createdOfficerIds = [];
 
 try {
     // 2. Seeded Login Checks
-    $adminRes = loginUser('admin@fraudguard.in', 'Admin@FraudGuard#2026');
-    wfAssert($adminRes['success'] && ($adminRes['user']['role'] ?? '') === 'admin', 'Auth: seeded admin login succeeds with role admin');
+    $adminRes = loginUser('mangesh@fraudguard.in', 'Mangesh@2026');
+    wfAssert($adminRes['success'] && ($adminRes['user']['role'] ?? '') === 'admin', 'Auth: seeded admin login succeeds with role admin (Mangesh Sir)');
     $adminUser = $adminRes['user'];
 
-    $offRes = loginUser('investigator@fraudguard.in', 'User@1234');
-    wfAssert($offRes['success'] && ($offRes['user']['role'] ?? '') === 'officer', 'Auth: default investigator account logs in as role officer');
+    $offRes = loginUser('atharv@fraudguard.in', 'Atharv@2026');
+    wfAssert($offRes['success'] && ($offRes['user']['role'] ?? '') === 'officer', 'Auth: seeded investigator account logs in as role officer (Atharv)');
 
-    $citSeedRes = loginUser('citizen@fraudguard.in', 'Citizen@1234');
-    wfAssert($citSeedRes['success'] && ($citSeedRes['user']['role'] ?? '') === 'citizen', 'Auth: seeded citizen account logs in as role citizen');
+    $citSeedRes = loginUser('yash@fraudguard.in', 'Yash@2026');
+    wfAssert($citSeedRes['success'] && ($citSeedRes['user']['role'] ?? '') === 'citizen', 'Auth: seeded citizen account logs in as role citizen (Yash)');
 
     // 3. New Citizen Registration + Admin Notification
     $uniqueEmail = 'test.citizen.' . bin2hex(random_bytes(4)) . '@example.com';
@@ -71,11 +71,26 @@ try {
     $adminNotifCheck->execute([(int)$adminUser['id'], '%' . $uniqueEmail . '%']);
     wfAssert((int)$adminNotifCheck->fetchColumn() >= 1, 'Notification: admin notified on new citizen registration');
 
-    // Prepare 2 Officers (plus 1 unavailable officer for conflict test)
+    // Prepare 2 Officers (Atharv + temporary synthetic Officer B, plus 1 unavailable officer for conflict test)
     $officers = $wf->listOfficersWithWorkload();
-    wfAssert(count($officers) >= 2, 'Officers: at least 2 seeded officers available with workload stats');
+    wfAssert(count($officers) >= 1, 'Officers: seeded officer (Atharv) available with workload stats');
     $officerA = $officers[0];
-    $officerB = $officers[1];
+
+    if (count($officers) >= 2) {
+        $officerB = $officers[1];
+    } else {
+        $offBEmail = 'temp.officer.' . bin2hex(random_bytes(3)) . '@fraudguard.in';
+        $offBUserName = 'TEST-OFFB-' . strtoupper(bin2hex(random_bytes(3)));
+        $pdo->prepare("INSERT INTO users (name, email, username, password, role, phone, location, account_status, created_at) VALUES (?, ?, ?, ?, 'officer', ?, 'Mumbai', 'active', ?)")
+            ->execute(['Officer Temp B', $offBEmail, $offBUserName, password_hash('Officer@1234', PASSWORD_BCRYPT), '+91 9000022222', date('Y-m-d H:i:s')]);
+        $offBUserId = (int)$pdo->lastInsertId();
+        $createdOfficerUserIds[] = $offBUserId;
+        $pdo->prepare("INSERT INTO officers (user_id, officer_code, designation, department, service_area, availability, max_active_cases, created_at, updated_at) VALUES (?, ?, 'Sub-Inspector', 'Test Cell', 'Mumbai', 'available', 10, ?, ?)")
+            ->execute([$offBUserId, 'OFF-TMPB-' . random_int(100, 999), date('Y-m-d H:i:s'), date('Y-m-d H:i:s')]);
+        $offBOfficerId = (int)$pdo->lastInsertId();
+        $createdOfficerIds[] = $offBOfficerId;
+        $officerB = ['officer_id' => $offBOfficerId, 'user_id' => $offBUserId];
+    }
 
     $offAUserStmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
     $offAUserStmt->execute([(int)$officerA['user_id']]);

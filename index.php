@@ -175,7 +175,7 @@ if (!empty($_GET['from_detection'])) {
                         </li>
                     </ul>
 
-                    <div class="p-4 p-md-5">
+                    <div class="p-3 p-md-5">
                         <div class="tab-content" id="verifierTabContent">
                             <!-- Tab 1: Check Message / SMS -->
                             <div class="tab-pane fade show active" id="tab-msg" role="tabpanel">
@@ -283,9 +283,9 @@ if (!empty($_GET['from_detection'])) {
                         <!-- Verification Result Card (Dynamic) -->
                         <div id="verifier-result" class="verifier-result-box">
                             <div class="d-flex align-items-start gap-3">
-                                <div id="verifier-icon-wrap" class="fs-3"></div>
-                                <div class="flex-grow-1">
-                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                <div id="verifier-icon-wrap" class="fs-3 flex-shrink-0"></div>
+                                <div class="flex-grow-1" style="min-width: 0;">
+                                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
                                         <h6 id="verifier-title" class="fw-bold mb-0"></h6>
                                         <span id="verifier-risk-tag" class="badge"></span>
                                     </div>
@@ -717,19 +717,19 @@ if (!empty($_GET['from_detection'])) {
                         FraudGuard references standards and guidelines issued by official statutory bodies:
                     </p>
                     <div class="d-flex flex-column gap-2 small">
-                        <div class="d-flex justify-content-between p-2 rounded bg-white border">
+                        <div class="d-flex justify-content-between flex-wrap gap-2 p-2 rounded bg-white border">
                             <span class="fw-semibold">I4C (Indian Cyber Crime Coordination Centre)</span>
                             <span class="text-muted">MHA, New Delhi</span>
                         </div>
-                        <div class="d-flex justify-content-between p-2 rounded bg-white border">
+                        <div class="d-flex justify-content-between flex-wrap gap-2 p-2 rounded bg-white border">
                             <span class="fw-semibold">Reserve Bank of India (RBI Sachet)</span>
                             <span class="text-muted">Banking Regulations</span>
                         </div>
-                        <div class="d-flex justify-content-between p-2 rounded bg-white border">
+                        <div class="d-flex justify-content-between flex-wrap gap-2 p-2 rounded bg-white border">
                             <span class="fw-semibold">NPCI (National Payments Corporation of India)</span>
                             <span class="text-muted">UPI Security</span>
                         </div>
-                        <div class="d-flex justify-content-between p-2 rounded bg-white border">
+                        <div class="d-flex justify-content-between flex-wrap gap-2 p-2 rounded bg-white border">
                             <span class="fw-semibold">CERT-In (Indian Computer Emergency Response Team)</span>
                             <span class="text-muted">National Advisory</span>
                         </div>

@@ -111,16 +111,31 @@ class UPIAnalyzer
             );
         }
 
-        // Deceptive VPA keywords
-        $checkText = strtolower($vpa . ' ' . ($upiMeta['payee_name'] ?? '') . ' ' . ($upiMeta['note'] ?? ''));
-        if (preg_match('/\b(refund|cashback|helpline|customer[\-_]?care|support|kyc|prize|lottery|reward|army|canteen|escrow|police|cbi|verify|claim)\b/i', $checkText, $km)) {
+        // Deceptive VPA keywords (matches both word-separated & concatenated handles like sbikyc@ybl or refund99@paytm)
+        $checkText = strtolower($localPart . ' ' . ($upiMeta['payee_name'] ?? '') . ' ' . ($upiMeta['note'] ?? ''));
+        if (preg_match('/(refund|cashback|helpline|customer[\-_]?care|support|helpdesk|kyc|prize|lottery|reward|army|canteen|escrow|police|cbi|verify|claim|challan|customs|tax|fine|sbi|hdfc|icici|rbi|npci|paytmcare)/i', $checkText, $km)) {
             $evidence[] = RiskScoringService::evidence(
                 'upi_deceptive_keywords',
                 'upi_fraud',
                 'High',
-                "Deceptive Impersonation Keyword in UPI Metadata ('{$km[1]}')",
-                "The UPI handle or payment note contains '{$km[1]}', a pattern heavily abused in fake refund, fake customer-care, and OLX advance scams.",
+                "Deceptive Impersonation Keyword in UPI Identifier ('{$km[1]}')",
+                "The UPI handle or payment note contains '{$km[1]}', a pattern heavily abused in fake refund, fake bank/KYC, and customer-care scams.",
                 42,
+                'local_engine',
+                $vpa,
+                'upi_lexical'
+            );
+        }
+
+        // Disposable / burner high-digit VPA pattern (e.g. pay99482@ybl, user881234@okaxis)
+        if (preg_match('/^(?:pay|user|merch|acct|id|q|shop)\d{4,}$|^[a-z]{1,3}\d{6,}$/i', $localPart) && !preg_match('/^[6-9]\d{9}$/', $localPart)) {
+            $evidence[] = RiskScoringService::evidence(
+                'upi_burner_pattern',
+                'upi_fraud',
+                'Medium',
+                'Auto-Generated / Disposable Burner UPI Pattern',
+                "Local handle '{$localPart}' uses a short prefix plus digits commonly created in bulk for disposable mule accounts.",
+                30,
                 'local_engine',
                 $vpa,
                 'upi_lexical'
@@ -222,11 +237,18 @@ class UPIAnalyzer
 
         $scored = $this->scorer->score($evidence, true);
 
+        // Unknown unreported VPAs without positive verification must NEVER display as green "Safe"
+        if (!$dbLookup['found'] && empty($incidentMentions) && $scored['risk_score'] < 30) {
+            $scored['risk_level'] = 'Unverified';
+            $scored['classification'] = 'unverified_no_reports';
+        }
+
         $recommended = match ($scored['risk_level']) {
             'Critical' => 'Do NOT authorize any payment or enter your UPI PIN for this VPA. Report attempted fraud to 1930 / cybercrime.gov.in.',
             'High'     => 'Strong warning indicators detected. Verify the recipient identity independently before sending money.',
             'Medium'   => 'Verify the registered beneficiary name shown in your UPI app; remember you never enter a UPI PIN to receive funds.',
-            default    => 'No complaints found locally. Confirm the payee name inside your banking app before confirming any transfer.',
+            'Unverified' => 'No prior fraud complaints in local DB, but account ownership is NOT verified. Confirm the exact banking name inside your UPI app before paying.',
+            default    => 'Confirm the payee name inside your banking app before confirming any transfer.',
         };
 
         return [

@@ -188,7 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="auth-field-group">
                             <label for="login-identifier" class="auth-label">Email Address or User ID</label>
                             <input type="text" id="login-identifier" name="email" class="auth-input"
-                                   placeholder="citizen@fraudguard.in or investigator@fraudguard.in"
+                                   placeholder="yash@fraudguard.in or atharv@fraudguard.in"
                                    value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required autocomplete="username">
                         </div>
                         <div class="auth-field-group">

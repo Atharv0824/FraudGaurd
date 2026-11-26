@@ -11,6 +11,7 @@
  */
 
 require_once __DIR__ . '/../includes/email_analyzer.php';
+require_once __DIR__ . '/../includes/imap_service.php';
 require_once __DIR__ . '/../auth/auth.php';
 
 $pdo = getDB();
@@ -25,14 +26,14 @@ function buildCallbackUrl(): string {
 
 function getActiveEmailConnection(PDO $pdo, ?int $userId = null): ?array {
     if ($userId !== null) {
-        $stmt = $pdo->prepare("SELECT * FROM email_connections WHERE provider = 'gmail' AND status != 'disconnected' AND (user_id = ? OR user_id IS NULL) ORDER BY updated_at DESC, id DESC LIMIT 1");
+        $stmt = $pdo->prepare("SELECT * FROM email_connections WHERE provider IN ('gmail', 'imap') AND status != 'disconnected' AND (user_id = ? OR user_id IS NULL) ORDER BY updated_at DESC, id DESC LIMIT 1");
         $stmt->execute([$userId]);
         $row = $stmt->fetch();
         if ($row) {
             return $row;
         }
     }
-    $row = $pdo->query("SELECT * FROM email_connections WHERE provider = 'gmail' AND status != 'disconnected' ORDER BY updated_at DESC, id DESC LIMIT 1")->fetch();
+    $row = $pdo->query("SELECT * FROM email_connections WHERE provider IN ('gmail', 'imap') AND status != 'disconnected' ORDER BY updated_at DESC, id DESC LIMIT 1")->fetch();
     if ($row) {
         return $row;
     }
@@ -95,6 +96,7 @@ if ($action === 'status') {
         'pubsub_configured'  => ($pubsubTopic !== ''),
         'pubsub_topic'       => $pubsubTopic,
         'gmail_connected'    => (bool)$conn && $conn['status'] === 'connected',
+        'connection_provider'=> $conn['provider'] ?? null,
         'connection_status'  => $conn['status'] ?? 'disconnected',
         'gmail_address'      => $conn['email_address'] ?? null,
         'monitoring_mode'    => $conn['monitoring_mode'] ?? 'manual',
@@ -151,6 +153,65 @@ if ($action === 'save_config') {
         'vt_configured'     => (getAppSetting($pdo, 'virustotal_api_key', 'VIRUSTOTAL_API_KEY') !== ''),
         'gsb_configured'    => (getAppSetting($pdo, 'safe_browsing_api_key', 'GOOGLE_SAFE_BROWSING_API_KEY') !== ''),
         'redirect_uri'      => buildCallbackUrl(),
+    ]);
+    exit;
+}
+
+// 2b. Connect Mailbox directly via Email + App Password (IMAP over TLS — zero API keys needed)
+if ($action === 'connect_imap') {
+    header('Content-Type: application/json; charset=utf-8');
+    $input = is_array($jsonInput) ? $jsonInput : $_POST;
+    fg_require_csrf($input);
+
+    $email = strtolower(trim((string)($input['email'] ?? '')));
+    $appPass = trim((string)($input['app_password'] ?? ''));
+    $host = trim((string)($input['imap_host'] ?? ''));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $appPass === '') {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Please enter a valid email address and App Password.']);
+        exit;
+    }
+    if ($host === '') {
+        $host = imapGuessHostFromEmail($email);
+    }
+    if (!preg_match('/^[a-z0-9.\-]+$/i', $host)) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Invalid IMAP host name.']);
+        exit;
+    }
+
+    $imap = new SimpleImapClient();
+    $res = $imap->connect($host, 993, $email, $appPass);
+    if (!$res['success']) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => $res['error']]);
+        exit;
+    }
+    $imap->close();
+
+    $pdo->prepare("UPDATE email_connections SET status = 'disconnected' WHERE provider IN ('gmail', 'imap') AND (user_id = ? OR ? IS NULL)")
+        ->execute([$userId, $userId]);
+
+    // Store host & app password encrypted inside email_connections
+    $pdo->prepare("
+        INSERT INTO email_connections (
+            user_id, provider, email_address, encrypted_access_token, encrypted_refresh_token,
+            token_expires_at, scopes, status, monitoring_mode, created_at, updated_at
+        ) VALUES (?, 'imap', ?, ?, ?, ?, ?, 'connected', 'manual', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    ")->execute([
+        $userId,
+        $email,
+        fg_encrypt($appPass),
+        fg_encrypt($host),
+        time() + 86400 * 30,
+        'imap.readonly',
+    ]);
+
+    echo json_encode([
+        'success' => true,
+        'message' => "Mailbox {$email} connected securely (read-only via {$host})!",
+        'email'   => $email,
+        'host'    => $host,
     ]);
     exit;
 }
@@ -276,13 +337,15 @@ if ($action === 'callback') {
     exit;
 }
 
-// 5. Disconnect & Revoke Gmail Token
+// 5. Disconnect & Revoke Mailbox / Gmail Token
 if ($action === 'disconnect') {
     $conn = getActiveEmailConnection($pdo, $userId);
     if ($conn) {
-        $tokenToRevoke = fg_decrypt($conn['encrypted_refresh_token']) ?: fg_decrypt($conn['encrypted_access_token']);
-        if ($tokenToRevoke !== '') {
-            @httpRequest('https://oauth2.googleapis.com/revoke?token=' . urlencode($tokenToRevoke), 'POST', ['Content-Type: application/x-www-form-urlencoded']);
+        if (($conn['provider'] ?? 'gmail') === 'gmail') {
+            $tokenToRevoke = fg_decrypt($conn['encrypted_refresh_token']) ?: fg_decrypt($conn['encrypted_access_token']);
+            if ($tokenToRevoke !== '') {
+                @httpRequest('https://oauth2.googleapis.com/revoke?token=' . urlencode($tokenToRevoke), 'POST', ['Content-Type: application/x-www-form-urlencoded']);
+            }
         }
         $pdo->prepare("UPDATE email_connections SET status = 'disconnected', encrypted_access_token = '', encrypted_refresh_token = '', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
             ->execute([$conn['id']]);

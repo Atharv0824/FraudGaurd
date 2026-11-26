@@ -42,7 +42,7 @@ include __DIR__ . '/includes/detection_nav.php';
                 <div class="fg-card-body p-4">
                     <form onsubmit="PhoneUpiModule.checkPhone(event)">
                         <label for="phone-input" class="form-label-fg">Phone Number</label>
-                        <div class="input-group mb-2">
+                        <div class="input-group fg-input-stack mb-2">
                             <input type="text" id="phone-input" class="form-control form-control-fg font-monospace"
                                    placeholder="e.g. +91 79901 88210 or 9820144823" required>
                             <button type="submit" id="btn-check-phone" class="btn-fg-primary">
@@ -96,7 +96,7 @@ include __DIR__ . '/includes/detection_nav.php';
                 <div class="fg-card-body p-4">
                     <form onsubmit="PhoneUpiModule.checkUpi(event)">
                         <label for="upi-input" class="form-label-fg">UPI ID (VPA) or <code>upi://pay</code> URI</label>
-                        <div class="input-group mb-2">
+                        <div class="input-group fg-input-stack mb-2">
                             <input type="text" id="upi-input" class="form-control form-control-fg font-monospace"
                                    placeholder="e.g. merchant-refund-desk@paytm or name@okhdfcbank" required>
                             <button type="submit" id="btn-check-upi" class="btn-fg-navy">

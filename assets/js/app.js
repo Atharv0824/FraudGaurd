@@ -262,6 +262,8 @@ const App = {
                 return `<span class="badge badge-sev-high"><i class="bi bi-exclamation-triangle-fill me-1"></i>High Risk</span>`;
             case 'medium':
                 return `<span class="badge badge-sev-medium"><i class="bi bi-shield-exclamation me-1"></i>Medium Risk</span>`;
+            case 'unverified':
+                return `<span class="badge bg-secondary-subtle text-dark border"><i class="bi bi-shield-exclamation me-1 text-warning"></i>Unverified &bull; Caution</span>`;
             case 'inconclusive':
                 return `<span class="badge badge-status-neutral"><i class="bi bi-question-circle me-1"></i>Inconclusive</span>`;
             default:
@@ -277,7 +279,9 @@ const App = {
         if (!el || !data) return;
 
         const level = (data.risk_level || 'Low').toLowerCase();
-        const boxState = (level === 'critical' || level === 'high') ? 'danger' : (level === 'medium' ? 'suspicious' : 'safe');
+        const boxState = (level === 'critical' || level === 'high')
+            ? 'danger'
+            : (level === 'medium' ? 'suspicious' : ((level === 'unverified' || level === 'inconclusive') ? 'unverified' : 'safe'));
         const evList = (data.evidence || []).map(ev => {
             const sev = (ev.severity || 'Info').toLowerCase();
             const badge = sev === 'critical' ? 'bg-danger' : (sev === 'high' ? 'bg-warning text-dark' : (sev === 'medium' ? 'bg-primary' : 'bg-secondary'));

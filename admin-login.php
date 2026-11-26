@@ -152,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="mb-3">
                 <label for="staffIdentifier" class="form-label small fw-bold text-white mb-1">Administrator ID or Official Email</label>
                 <input type="text" id="staffIdentifier" name="identifier" class="staff-input font-monospace"
-                       placeholder="e.g. ADMIN-SOC-01 or admin@fraudguard.in"
+                       placeholder="e.g. ADMIN-MANGESH or mangesh@fraudguard.in"
                        value="<?= htmlspecialchars($_POST['identifier'] ?? '') ?>" required autocomplete="username">
             </div>
 
@@ -173,8 +173,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="mt-4 p-3 rounded-3 small" style="background: rgba(7,19,29,0.75); border: 1px dashed rgba(255,255,255,0.18); color: #9AB0BE;">
             <div class="fw-bold text-warning mb-1"><i class="bi bi-info-circle me-1"></i>Authorized Command Access</div>
-            <div>&bull; Admin ID: <code class="text-white">ADMIN-SOC-01</code> / <code class="text-white">admin@fraudguard.in</code></div>
-            <div>&bull; Staff Officer: <code class="text-white">investigator@fraudguard.in</code></div>
+            <div>&bull; Admin (Mangesh Sir): <code class="text-white">mangesh@fraudguard.in</code> / <code class="text-white">ADMIN-MANGESH</code></div>
+            <div>&bull; Investigator (Atharv): <code class="text-white">atharv@fraudguard.in</code> / <code class="text-white">OFFICER-ATHARV</code></div>
         </div>
 
         <div class="text-center mt-3 pt-3 border-top" style="border-color: rgba(255,255,255,0.12) !important;">

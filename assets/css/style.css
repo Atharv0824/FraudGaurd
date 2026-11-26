@@ -78,6 +78,62 @@ main {
     min-width: 0;
 }
 
+img, video {
+    max-width: 100%;
+    height: auto;
+}
+
+code {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Prevent flex and grid items from pushing outside card or viewport bounds */
+[class*="col-"],
+.fg-card,
+.fg-card-header,
+.fg-card-body,
+.verifier-card,
+.verifier-result-box,
+.verifier-result-box .flex-grow-1,
+.scam-guide-card,
+.kpi-tile,
+.fg-page-banner,
+.fg-page-banner > *,
+.modal-content-fg,
+.modal-body,
+.modal-title,
+.timeline-item {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.fg-card,
+.verifier-card,
+.scam-guide-card,
+.kpi-tile,
+.fg-page-banner {
+    max-width: 100%;
+}
+
+.table-responsive {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.input-group > .form-control-fg,
+.input-group > .form-select-fg {
+    min-width: 0;
+}
+
+.navbar-fg .dropdown-menu,
+#toast-container {
+    max-width: calc(100vw - 1.5rem);
+}
+
 :focus-visible {
     outline: 2.5px solid var(--fg-accent-green);
     outline-offset: 2px;
@@ -652,6 +708,12 @@ a:hover {
     color: #8C5911;
 }
 
+.verifier-result-box.unverified {
+    background-color: #F4F7FA;
+    border: 1px solid #CBD5E1;
+    color: #1E293B;
+}
+
 .verifier-result-box.danger {
     background-color: var(--fg-danger-light);
     border: 1px solid #F5B8B8;
@@ -697,13 +759,14 @@ a:hover {
 }
 
 .kpi-value {
-    font-size: 2.1rem;
+    font-size: clamp(1.45rem, 2.5vw, 2.1rem);
     font-weight: 800;
     letter-spacing: -0.03em;
     color: var(--fg-navy-primary);
     line-height: 1.1;
     margin-bottom: 0.4rem;
     font-family: var(--fg-font-sans);
+    overflow-wrap: anywhere;
 }
 
 .kpi-value.text-green { color: var(--fg-accent-green); }
@@ -1635,17 +1698,161 @@ body.fg-leaving main {
 }
 
 /* Responsive adjustments */
-@media (max-width: 991px) {
-    .fg-hero {
-        padding: 2.75rem 0 4rem;
+@media (min-width: 1800px) {
+    header .container-fluid,
+    main > .container-fluid,
+    main > section > .container-fluid,
+    footer .container-fluid {
+        max-width: 1720px;
+        margin-inline: auto;
     }
-    .fg-hero h1 {
-        font-size: 2.05rem;
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .navbar-brand-img {
+        height: 32px;
+    }
+    .nav-link-fg {
+        padding: 0.4rem 0.5rem !important;
+        font-size: 0.8rem;
+    }
+    .nav-helpline-pill {
+        font-size: 0.74rem;
+        padding: 0.28rem 0.55rem;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .navbar-fg .navbar-collapse {
+        padding-top: 0.75rem;
+        padding-bottom: 0.4rem;
+    }
+    .navbar-fg .nav-link-fg {
+        width: 100%;
     }
     .verifier-card {
-        margin-top: -1.75rem;
+        margin-top: -2rem;
+    }
+}
+
+@media (max-width: 991px) {
+    .fg-hero {
+        padding: 2.75rem 0 3.75rem;
+    }
+    .fg-hero h1 {
+        font-size: clamp(1.85rem, 4.5vw, 2.4rem);
+    }
+    .verifier-card {
+        margin-top: -1.5rem;
     }
     .fg-hero-float-chip {
         display: none;
+    }
+    .fg-hero-media {
+        min-height: 280px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .verifier-nav-tabs {
+        padding: 0.45rem 0.5rem 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+    .verifier-nav-tabs .nav-item {
+        flex: 1 1 calc(50% - 0.25rem);
+        min-width: 0;
+    }
+    .verifier-nav-tabs .nav-link {
+        width: 100%;
+        font-size: 0.78rem;
+        padding: 0.55rem 0.45rem;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        height: 100%;
+    }
+    .fg-card-header .btn-group {
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+    .fg-card-header .btn-group .btn {
+        flex: 1 1 auto;
+    }
+    .fg-hero-aurora,
+    .fg-intro-aurora {
+        width: 280px;
+        height: 280px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .fg-hero {
+        padding: 2.15rem 0 3rem;
+    }
+    .fg-hero p.lead {
+        font-size: 0.98rem;
+    }
+    .fg-hero-media {
+        min-height: 210px;
+    }
+    .fg-hero-overlay-tag {
+        position: static;
+        border-radius: 0;
+        border-width: 1px 0 0 0;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        padding: 0.75rem 0.9rem;
+    }
+    .fg-page-banner {
+        padding: 1.15rem 1rem;
+        margin-bottom: 1.25rem;
+        border-radius: var(--fg-radius);
+    }
+    .fg-page-banner h1,
+    .fg-page-banner h2 {
+        font-size: clamp(1.22rem, 5vw, 1.55rem);
+    }
+    .fg-card-header {
+        padding: 0.85rem 1rem;
+    }
+    .fg-card-body {
+        padding: 1rem !important;
+    }
+    .scam-guide-card {
+        padding: 1.15rem;
+    }
+    .kpi-tile {
+        padding: 1rem;
+    }
+    /* Ensure fixed-width filter inputs in card headers stack 100% cleanly on narrow phones */
+    .fg-card-header .form-control-fg[style*="width"],
+    .fg-card-header .form-select-fg[style*="width"] {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .fg-input-stack.input-group {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .fg-input-stack.input-group > .input-group-text {
+        display: none;
+    }
+    .fg-input-stack.input-group > .form-control-fg,
+    .fg-input-stack.input-group > button {
+        width: 100% !important;
+        border-radius: var(--fg-radius-sm) !important;
+        margin-left: 0 !important;
+    }
+    .fg-intro-skip-btn {
+        top: 14px;
+        right: 14px;
+        padding: 0.35rem 0.8rem;
+        font-size: 0.76rem;
+    }
+    .fg-intro-emblem {
+        width: 96px;
+        height: 96px;
     }
 }

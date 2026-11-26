@@ -476,6 +476,25 @@
     }
 }
 
+@media (max-width: 575.98px) {
+    .auth-body {
+        padding: 1rem 0.75rem;
+    }
+    .auth-wrapper {
+        border-radius: 14px;
+    }
+    .auth-right {
+        padding: 1.5rem 1.1rem;
+    }
+    .auth-form-title {
+        font-size: clamp(1.2rem, 5vw, 1.45rem);
+    }
+    .otp-digit-box {
+        height: 46px;
+        font-size: 1.15rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .auth-wrapper, .auth-alert, .otp-shake {
         animation: none !important;

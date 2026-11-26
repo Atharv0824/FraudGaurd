@@ -63,80 +63,59 @@ include __DIR__ . '/includes/detection_nav.php';
         </div>
     <?php endif; ?>
 
-    <!-- Module 1: Gmail OAuth 2.0 & API Configuration Card -->
+    <!-- Module 1: Simple Mailbox Integration (Zero API Keys Required) -->
     <div class="fg-card mb-4">
         <div class="fg-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="fw-bold" style="color: var(--fg-navy-primary);">
-                    <i class="bi bi-google text-danger me-1"></i>Automatic Gmail Integration (Google OAuth 2.0)
+                    <i class="bi bi-envelope-check text-primary me-1"></i>Connect Your Mailbox (Read-Only Inbox Scanner)
                 </span>
-                <span id="eg-gmail-badge" class="badge bg-secondary">Checking status...</span>
-                <span id="eg-monitor-badge" class="badge bg-light text-dark border">Auto-Monitor: Not Configured</span>
-                <span id="eg-gemini-badge" class="badge bg-light text-dark border">Gemini AI: Checking...</span>
+                <span id="eg-gmail-badge" class="badge bg-secondary">Not Connected</span>
             </div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
-                <a id="btn-connect-gmail" href="api/gmail_oauth.php?action=connect" class="btn btn-sm btn-danger fw-semibold">
-                    <i class="bi bi-google me-1"></i>Connect Gmail
+                <button id="btn-open-imap" class="btn btn-sm btn-primary fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#eg-imap-panel">
+                    <i class="bi bi-mailbox me-1"></i>Connect Email / App Password
+                </button>
+                <a id="btn-connect-gmail" href="api/gmail_oauth.php?action=connect" class="btn btn-sm btn-danger fw-semibold d-none">
+                    <i class="bi bi-google me-1"></i>Sign in with Google
                 </a>
                 <a id="btn-disconnect-gmail" href="api/gmail_oauth.php?action=disconnect" class="btn btn-sm btn-outline-secondary d-none">
-                    Disconnect &amp; Revoke
+                    Disconnect Mailbox
                 </a>
-                <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="collapse" data-bs-target="#eg-api-config-panel">
-                    <i class="bi bi-key me-1"></i>OAuth &amp; Threat API Setup
-                </button>
             </div>
         </div>
 
         <!-- Permission Transparency Notice -->
         <div class="px-4 py-2 border-bottom small text-secondary" style="background-color: #FAFCFD;">
             <i class="bi bi-shield-lock text-success me-1"></i>
-            <strong>Minimal Permission Scope:</strong> FraudGuard requests only <code>gmail.readonly</code> and <code>userinfo.email</code> via Google's official OAuth screen. We never ask for your Gmail password, never send/delete mail, and encrypt OAuth tokens server-side.
+            <strong>Zero API Setup Required:</strong> Connect any Gmail, Outlook, or Yahoo inbox directly with an <strong>App Password</strong> (no Google Cloud keys needed), or test immediately using <strong>Test Simulated Mail</strong> / <strong>Manual Email &amp; <code>.eml</code> Scanner</strong> below. FraudGuard reads emails read-only and never sends or deletes mail.
         </div>
 
-        <!-- Collapsible API Keys & Pub/Sub Setup -->
-        <div class="collapse" id="eg-api-config-panel">
+        <!-- Clean User-Friendly IMAP Connect Panel -->
+        <div class="collapse show" id="eg-imap-panel">
             <div class="fg-card-body p-4" style="background-color: #FAFCFD;">
-                <p class="small text-secondary mb-3">
-                    Configure Google Cloud OAuth credentials and optional Threat Intelligence / AI keys (stored encrypted in server DB). Add this exact <strong>Authorized Redirect URI</strong> in Google Cloud Console:
-                    <code id="eg-redirect-uri" class="user-select-all bg-white px-2 py-1 border rounded d-inline-block mt-1">Loading...</code>
-                </p>
-                <form id="eg-config-form" class="row g-3" autocomplete="off" onsubmit="EmailGuard.saveApiConfig(event)">
+                <form id="eg-imap-form" class="row g-3 align-items-end" autocomplete="off" onsubmit="EmailGuard.connectMailbox(event)">
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Google OAuth Client ID</label>
-                        <input type="text" id="cfg-google-client-id" class="form-control form-control-fg font-monospace" autocomplete="off" data-lpignore="true" placeholder="123456789-xxxx.apps.googleusercontent.com">
+                        <label class="form-label small fw-semibold">Your Email Address</label>
+                        <input type="email" id="imap-email" class="form-control form-control-fg" required placeholder="you@gmail.com">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Google OAuth Client Secret</label>
-                        <input type="password" id="cfg-google-client-secret" class="form-control form-control-fg font-monospace" autocomplete="new-password" data-lpignore="true" placeholder="GOCSPX-... (leave blank to keep existing)">
+                        <label class="form-label small fw-semibold">App Password <span class="text-muted fw-normal">(Gmail 16-char passkey)</span></label>
+                        <input type="password" id="imap-app-pass" class="form-control form-control-fg font-monospace" required autocomplete="new-password" placeholder="xxxx xxxx xxxx xxxx">
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Gemini API Key (Optional AI Boost)</label>
-                        <input type="password" id="cfg-gemini-key" class="form-control form-control-fg font-monospace" autocomplete="new-password" data-lpignore="true" placeholder="AIzaSy...">
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Mail Server <span class="text-muted fw-normal">(Auto)</span></label>
+                        <input type="text" id="imap-host" class="form-control form-control-fg font-monospace" placeholder="Auto-detected">
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-semibold">VirusTotal API Key (Optional URL Check)</label>
-                        <input type="password" id="cfg-vt-key" class="form-control form-control-fg font-monospace" autocomplete="new-password" data-lpignore="true" placeholder="VirusTotal v3 Key">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Google Safe Browsing Key (Optional)</label>
-                        <input type="password" id="cfg-gsb-key" class="form-control form-control-fg font-monospace" autocomplete="new-password" data-lpignore="true" placeholder="AIzaSy...">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Cloud Pub/Sub Topic (Optional Push Watch)</label>
-                        <input type="text" id="cfg-pubsub-topic" class="form-control form-control-fg font-monospace" autocomplete="off" data-lpignore="true" placeholder="projects/my-proj/topics/gmail-watch">
-                    </div>
-                    <div class="col-12">
-                        <div class="p-2 px-3 rounded border bg-white small text-secondary">
-                            <strong class="text-dark">Google Cloud Setup Checklist:</strong>
-                            1) Enable <strong>Gmail API</strong> &rarr; 2) OAuth Consent Screen (External) &rarr; add your Gmail (e.g. <code>your@gmail.com</code>) under <strong>Test users</strong> &rarr; 3) Create <strong>Web application</strong> OAuth Client ID, add the Redirect URI above, and paste Client ID (<code>...apps.googleusercontent.com</code>) + Secret here.
-                            <span class="d-block mt-1 text-primary">No Google keys yet? Click <strong>Test Simulated Mail</strong> above or paste any email / <code>.eml</code> file below to test right now.</span>
-                        </div>
-                    </div>
-                    <div class="col-12 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <span id="eg-config-save-msg" class="small"></span>
-                        <button type="submit" class="btn-fg-primary btn-sm px-4">
-                            <i class="bi bi-save me-1"></i>Encrypt &amp; Save Configuration
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" id="btn-imap-submit" class="btn-fg-primary btn-sm py-2">
+                            <i class="bi bi-plug me-1"></i>Connect &amp; Sync
                         </button>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span id="eg-imap-msg" class="small text-secondary">
+                            For Gmail: Enable 2-Step Verification → Google Account → Security → <strong>App Passwords</strong> → generate passkey.
+                        </span>
                     </div>
                 </form>
             </div>
@@ -190,13 +169,10 @@ include __DIR__ . '/includes/detection_nav.php';
                     </button>
                 </div>
 
-                <!-- Automatic Monitoring Controls -->
+                <!-- Automatic Sync Controls -->
                 <div class="d-flex flex-wrap gap-2 align-items-center">
-                    <button type="button" class="btn btn-sm btn-outline-dark" onclick="EmailGuard.enableWatch()">
-                        <i class="bi bi-broadcast me-1"></i>Enable Pub/Sub Watch
-                    </button>
                     <button type="button" class="btn btn-sm btn-outline-success" onclick="EmailGuard.enablePolling()">
-                        <i class="bi bi-clock me-1"></i>Enable Polling Fallback
+                        <i class="bi bi-arrow-repeat me-1"></i>Enable Auto Sync
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="EmailGuard.stopWatch()">
                         Stop Auto
@@ -333,18 +309,18 @@ include __DIR__ . '/includes/detection_nav.php';
                 </div>
             </div>
 
-            <!-- Automatic Monitoring & Production Caveats -->
+            <!-- Mailbox Tips & Authentication Notes -->
             <div class="fg-card">
                 <div class="fg-card-header">
                     <span class="fw-bold small" style="color: var(--fg-navy-primary);">
-                        <i class="bi bi-info-circle me-1 text-primary"></i>Monitoring Modes &amp; Authentication Notes
+                        <i class="bi bi-info-circle me-1 text-primary"></i>How Email Fraud Detection Works
                     </span>
                 </div>
                 <div class="fg-card-body p-3 small text-secondary">
                     <ul class="mb-0 ps-3">
-                        <li><strong>Cloud Pub/Sub Watch:</strong> Real-time push webhook at <code>api/gmail_pubsub.php</code>. Requires public HTTPS URL &amp; configured Google Cloud Pub/Sub topic.</li>
-                        <li><strong>Scheduled Polling Fallback:</strong> Run <code>php cron/poll_gmail.php</code> via cron or Windows Task Scheduler when Pub/Sub is unavailable locally.</li>
-                        <li><strong>SPF/DKIM/DMARC Caveat:</strong> Passing email authentication never guarantees an email is safe — phishing domains can also pass SPF/DKIM.</li>
+                        <li><strong>Zero-API Mailbox Sync:</strong> Connect Gmail, Outlook, or Yahoo using an <strong>App Password</strong> via encrypted IMAP/SSL — no Google Cloud project or API keys required.</li>
+                        <li><strong>Instant Offline Analysis:</strong> Upload any saved <code>.eml</code> file or paste email headers/body above to inspect SPF/DKIM/DMARC, Reply-To spoofing, phishing links, UPI IDs, and dangerous attachments locally.</li>
+                        <li><strong>SPF/DKIM Caveat:</strong> Passing SPF/DKIM alone never guarantees safety — FraudGuard never marks unknown external senders safe without verification.</li>
                     </ul>
                 </div>
             </div>
