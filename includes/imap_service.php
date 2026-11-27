@@ -67,7 +67,7 @@ class SimpleImapClient {
             } elseif ($isGmail && !($isLettersOnly && $letterLen === 16)) {
                 $hint = ' You appear to have entered a regular password — Google blocks regular Gmail passwords for inbox access. Open myaccount.google.com/apppasswords (enable 2-Step Verification first), create an App Password named "FraudGuard", and paste all 16 letters here.';
             } elseif ($isGmail) {
-                $hint = ' Gmail rejected this 16-letter App Password. Confirm it was generated for THIS exact Gmail address (' . $email . '), not a different Google account, or revoke and create a fresh App Password at myaccount.google.com/apppasswords.';
+                $hint = ' Gmail rejected this 16-letter App Password. Check: (1) On myaccount.google.com/apppasswords, click your profile photo at top-right to confirm it is for ' . $email . ' (not another Google account); (2) In Gmail (mail.google.com -> Settings -> Forwarding and POP/IMAP), select "Enable IMAP" and click Save Changes; (3) Delete and create a fresh App Password.';
             } else {
                 $hint = ' Please check your email address, App Password, and whether IMAP access is enabled in your provider settings.';
             }

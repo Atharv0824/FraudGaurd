@@ -59,7 +59,7 @@ include __DIR__ . '/includes/detection_nav.php';
                             </button>
                         </div>
                         <div id="qr-camera-wrap" class="d-none text-center p-2 rounded border bg-dark">
-                            <video id="qr-video" playsinline style="width: 100%; max-height: 260px; border-radius: 4px;"></video>
+                            <video id="qr-video" autoplay muted playsinline style="width: 100%; max-height: 280px; border-radius: 6px; object-fit: cover; background: #0B1B29;"></video>
                             <canvas id="qr-canvas" class="d-none"></canvas>
                             <div class="small text-light mt-1">Point a QR code at your camera...</div>
                         </div>
@@ -128,6 +128,7 @@ include __DIR__ . '/includes/detection_nav.php';
                         </div>
                     </div>
 
+                    <div id="qr-error-banner" class="alert alert-danger d-none mb-3" role="alert"></div>
                     <div id="qr-result-box" class="verifier-result-box mt-0"></div>
                 </div>
             </div>
@@ -141,6 +142,8 @@ include __DIR__ . '/includes/detection_nav.php';
 const QrModule = {
     stream: null,
     rafId: null,
+    lastScanAt: 0,
+    isAnalyzing: false,
     decoderSource: 'manual_or_sample',
 
     init() {
@@ -201,37 +204,58 @@ const QrModule = {
 
     async startCamera() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            alert('Camera access is not supported in this browser or requires HTTPS / localhost.');
+            this.showError('Camera access is not supported in this browser or requires HTTPS / localhost.');
             return;
         }
         try {
-            this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            try {
+                this.stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: false
+                });
+            } catch (constraintErr) {
+                this.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            }
             const video = document.getElementById('qr-video');
             video.srcObject = this.stream;
+            video.muted = true;
             await video.play();
+            this.lastScanAt = 0;
             document.getElementById('qr-camera-wrap').classList.remove('d-none');
             document.getElementById('btn-start-camera').classList.add('d-none');
             document.getElementById('btn-stop-camera').classList.remove('d-none');
             this.scanVideoFrame();
         } catch (err) {
-            alert('Could not access camera: ' + err.message);
+            this.showError('Could not access camera: ' + (err.message || 'Permission denied.'));
         }
     },
 
     scanVideoFrame() {
         const video = document.getElementById('qr-video');
         const canvas = document.getElementById('qr-canvas');
-        if (!this.stream || !video || video.readyState !== video.HAVE_ENOUGH_DATA) {
+        if (!this.stream || !video) {
+            return;
+        }
+        if (video.readyState < video.HAVE_CURRENT_DATA || !video.videoWidth || !video.videoHeight) {
             this.rafId = requestAnimationFrame(() => this.scanVideoFrame());
             return;
         }
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const ctx = canvas.getContext('2d');
+        const now = performance.now();
+        if (now - this.lastScanAt < 120) {
+            this.rafId = requestAnimationFrame(() => this.scanVideoFrame());
+            return;
+        }
+        this.lastScanAt = now;
+
+        const maxDim = 720;
+        const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+        canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+        canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         if (typeof jsQR === 'function') {
-            const code = jsQR(imgData.data, imgData.width, imgData.height);
+            const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
             if (code && code.data) {
                 this.decoderSource = 'webcam_jsqr';
                 document.getElementById('qr-payload-input').value = code.data;
@@ -276,7 +300,107 @@ const QrModule = {
         }
     },
 
+    showError(message) {
+        const errEl = document.getElementById('qr-error-banner');
+        if (!errEl) {
+            alert(message);
+            return;
+        }
+        errEl.classList.remove('d-none');
+        errEl.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div><i class="bi bi-exclamation-triangle-fill me-2"></i><strong>QR Scan Notice:</strong> ${App.escapeHtml(message)}</div>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="QrModule.analyzePayload()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Retry
+                </button>
+            </div>
+        `;
+    },
+
+    hideError() {
+        const errEl = document.getElementById('qr-error-banner');
+        if (errEl) {
+            errEl.classList.add('d-none');
+            errEl.innerHTML = '';
+        }
+    },
+
+    async refreshCsrfToken() {
+        try {
+            const r = await fetch('api/detect_qr.php?action=csrf', { credentials: 'same-origin' });
+            const j = await r.json();
+            if (j && j.csrf_token) {
+                const meta = document.querySelector('meta[name="csrf-token"]');
+                if (meta) meta.setAttribute('content', j.csrf_token);
+                return j.csrf_token;
+            }
+        } catch (e) {}
+        return App.csrfToken();
+    },
+
+    async sendQrRequest(uploadedFile, payload, attempt = 0) {
+        const useMultipart = Boolean(uploadedFile && payload === '');
+        const token = App.csrfToken();
+        let resp;
+
+        if (useMultipart) {
+            const fd = new FormData();
+            fd.append('qr_image', uploadedFile);
+            fd.append('decoded_text', payload);
+            fd.append('decoder_source', this.decoderSource);
+            fd.append('csrf_token', token);
+            resp = await fetch('api/detect_qr.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: fd
+            });
+        } else {
+            resp = await fetch('api/detect_qr.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': token
+                },
+                body: JSON.stringify({
+                    decoded_text: payload,
+                    decoder_source: this.decoderSource,
+                    csrf_token: token
+                })
+            });
+        }
+
+        // Auto-recover from expired CSRF token (e.g., server sleep/restart) once
+        if (resp.status === 403 && attempt === 0) {
+            await this.refreshCsrfToken();
+            return await this.sendQrRequest(uploadedFile, payload, attempt + 1);
+        }
+
+        // Auto-retry once on transient gateway / cold-start error
+        if ((resp.status === 502 || resp.status === 503 || resp.status === 504) && attempt === 0) {
+            await new Promise(resolve => setTimeout(resolve, 1200));
+            return await this.sendQrRequest(uploadedFile, payload, attempt + 1);
+        }
+
+        const rawText = await resp.text();
+        let parsed = null;
+        try {
+            parsed = JSON.parse(rawText);
+        } catch (parseErr) {
+            if (attempt === 0) {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                return await this.sendQrRequest(uploadedFile, payload, attempt + 1);
+            }
+            throw new Error(`QR detection server returned HTTP ${resp.status}. Please retry.`);
+        }
+        return parsed;
+    },
+
     async analyzePayload(uploadedFile = null) {
+        if (this.isAnalyzing) return;
+        this.isAnalyzing = true;
+        this.hideError();
+
         const payload = document.getElementById('qr-payload-input')?.value.trim() || '';
         const btn = document.getElementById('btn-analyze-qr');
         btn.disabled = true;
@@ -284,30 +408,37 @@ const QrModule = {
 
         try {
             let res;
-            if (uploadedFile) {
-                const fd = new FormData();
-                fd.append('qr_image', uploadedFile);
-                fd.append('decoded_text', payload);
-                fd.append('decoder_source', this.decoderSource);
-                fd.append('csrf_token', App.csrfToken());
-                const resp = await fetch('api/detect_qr.php', { method: 'POST', body: fd });
-                res = await resp.json();
-            } else {
-                res = await App.postJson('api/detect_qr.php', {
-                    decoded_text: payload,
-                    decoder_source: this.decoderSource
-                });
+            try {
+                res = await this.sendQrRequest(uploadedFile, payload, 0);
+            } catch (netErr) {
+                // Retry once on transient network / Render wake-up failure
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                res = await this.sendQrRequest(uploadedFile, payload, 1);
             }
 
-            if (!res.success) {
-                alert(res.error || 'QR analysis failed.');
+            if (!res || !res.success) {
+                this.showError((res && res.error) ? res.error : 'QR analysis failed.');
                 return;
             }
 
             const d = res.data;
             document.getElementById('qr-empty-state')?.classList.add('d-none');
             document.getElementById('qr-metadata-strip')?.classList.remove('d-none');
-            document.getElementById('qr-type-badge').textContent = d.qr_type_label || d.qr_type || 'QR Analyzed';
+
+            const badgeEl = document.getElementById('qr-type-badge');
+            if (badgeEl) {
+                if (d.signal === 'safe') {
+                    badgeEl.className = 'badge bg-success text-white';
+                    badgeEl.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>SAFE / FAIR';
+                } else if (d.signal === 'unsafe') {
+                    badgeEl.className = 'badge bg-danger text-white';
+                    badgeEl.innerHTML = '<i class="bi bi-exclamation-octagon-fill me-1"></i>UNSAFE';
+                } else {
+                    badgeEl.className = 'badge badge-status-neutral';
+                    badgeEl.textContent = d.qr_type_label || d.qr_type || 'QR Analyzed';
+                }
+            }
+
             document.getElementById('qr-meta-status').textContent = (d.decoding_status || 'unknown').toUpperCase();
             document.getElementById('qr-meta-type').textContent = d.qr_type_label || d.qr_type || 'N/A';
             document.getElementById('qr-meta-dest').textContent = d.destination_or_identifier || 'N/A';
@@ -316,8 +447,9 @@ const QrModule = {
             App.renderDetectionReport('qr-result-box', d);
         } catch (err) {
             console.error(err);
-            alert('Failed to connect to QR detection API.');
+            this.showError(err?.message || 'Unable to reach the QR detection service. Check your connection and tap Retry.');
         } finally {
+            this.isAnalyzing = false;
             btn.disabled = false;
             btn.innerHTML = '<i class="bi bi-shield-check me-1"></i>Analyze QR Payload';
         }

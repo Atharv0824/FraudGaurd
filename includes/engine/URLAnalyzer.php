@@ -368,15 +368,18 @@ class URLAnalyzer
             $localIndicators[] = $ev['title'];
         }
 
-        // 11. Suspicious query parameters
-        if ($query !== '' && preg_match('/(redirect=|next=|return_url=|continue=|token=|otp=|upi:\/\/)/i', $query, $qm)) {
+        // 11. Suspicious query parameters or embedded redirect links
+        if ($query !== '' && preg_match('/(redirect=|next=|return_url=|continue=|dest=|goto=|target=|url=|link=|to=|token=|otp=|upi:\/\/|https?:\/\/|https?%3A%2F%2F)/i', $query, $qm)) {
+            $hasEmbeddedLink = (bool)preg_match('/(https?:\/\/|https?%3A%2F%2F|redirect=|next=|return_url=|dest=|goto=|target=|url=|link=|upi:\/\/)/i', $query);
             $ev = RiskScoringService::evidence(
                 'url_suspicious_query',
                 'phishing',
-                'Medium',
-                "Suspicious Query Parameter ({$qm[1]})",
-                "Query string contains redirect or sensitive parameter '{$qm[1]}' that can mask open redirects or token capture.",
-                14,
+                $hasEmbeddedLink ? 'High' : 'Medium',
+                $hasEmbeddedLink ? "Embedded Redirect / Secondary Link in Query ({$qm[1]})" : "Suspicious Query Parameter ({$qm[1]})",
+                $hasEmbeddedLink
+                    ? "Query string carries a redirect or secondary link ('{$qm[1]}'), which can route you away to a different external destination."
+                    : "Query string contains sensitive parameter '{$qm[1]}' that can mask open redirects or token capture.",
+                $hasEmbeddedLink ? 32 : 14,
                 'local_engine',
                 $query,
                 'url_lexical'
@@ -425,7 +428,8 @@ class URLAnalyzer
             'error'         => null,
         ];
         if ($inspectRedirects) {
-            $redirectResult = $this->inspectRedirectsSafely($normalizedUrl);
+            $maxHops = isset($options['max_redirect_hops']) ? (int)$options['max_redirect_hops'] : 4;
+            $redirectResult = $this->inspectRedirectsSafely($normalizedUrl, $maxHops);
             if ($redirectResult['blocked_ssrf']) {
                 $evidence[] = RiskScoringService::evidence(
                     'url_ssrf_blocked',
@@ -561,7 +565,11 @@ class URLAnalyzer
             ];
         }
 
+        $startedAt = microtime(true);
         for ($hop = 0; $hop <= $maxHops; $hop++) {
+            if ($hop > 0 && (microtime(true) - $startedAt) >= 6.0) {
+                break;
+            }
             $ssrfCheck = fg_validate_url_for_ssrf($currentUrl);
             if (!$ssrfCheck['safe']) {
                 return [
@@ -581,8 +589,8 @@ class URLAnalyzer
                 CURLOPT_FOLLOWLOCATION => false, // Strictly manual hop validation
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_HEADER         => true,
-                CURLOPT_TIMEOUT        => 5,
-                CURLOPT_CONNECTTIMEOUT => 3,
+                CURLOPT_TIMEOUT        => 3,
+                CURLOPT_CONNECTTIMEOUT => 2,
                 CURLOPT_SSL_VERIFYPEER => true,
                 CURLOPT_USERAGENT      => 'FraudGuard-URLInspector/2.0',
                 CURLOPT_HEADERFUNCTION => function ($curl, $headerLine) use (&$headers) {

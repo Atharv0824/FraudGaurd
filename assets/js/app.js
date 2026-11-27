@@ -245,13 +245,19 @@ const App = {
     async postJson(url, payload) {
         const res = await fetch(url, {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-Token': this.csrfToken()
             },
             body: JSON.stringify(payload)
         });
-        return await res.json();
+        const text = await res.text();
+        try {
+            return JSON.parse(text);
+        } catch (e) {
+            throw new Error(`Invalid server response (HTTP ${res.status})`);
+        }
     },
 
     getRiskLevelBadge(level) {
@@ -279,9 +285,48 @@ const App = {
         if (!el || !data) return;
 
         const level = (data.risk_level || 'Low').toLowerCase();
-        const boxState = (level === 'critical' || level === 'high')
+        const isQr = data.detection_type === 'qr' || typeof data.signal === 'string';
+        let boxState = (level === 'critical' || level === 'high')
             ? 'danger'
             : (level === 'medium' ? 'suspicious' : ((level === 'unverified' || level === 'inconclusive') ? 'unverified' : 'safe'));
+
+        let signalBannerHtml = '';
+        if (isQr && data.signal) {
+            if (data.signal === 'safe') {
+                boxState = 'safe';
+                signalBannerHtml = `
+                    <div class="d-flex align-items-center gap-3 p-3 rounded mb-3 border border-success bg-success text-white shadow-sm">
+                        <i class="bi bi-shield-fill-check fs-2 flex-shrink-0"></i>
+                        <div>
+                            <div class="fw-bold text-uppercase" style="letter-spacing: 0.04em;">GREEN SIGNAL &bull; SAFE / FAIR QR</div>
+                            <div class="small opacity-90">Verified clean — no malicious payload, deceptive pattern, or external redirect link detected.</div>
+                        </div>
+                    </div>
+                `;
+            } else if (data.signal === 'unsafe') {
+                boxState = 'danger';
+                signalBannerHtml = `
+                    <div class="d-flex align-items-center gap-3 p-3 rounded mb-3 border border-danger bg-danger text-white shadow-sm">
+                        <i class="bi bi-exclamation-octagon-fill fs-2 flex-shrink-0"></i>
+                        <div>
+                            <div class="fw-bold text-uppercase" style="letter-spacing: 0.04em;">RED SIGNAL &bull; UNSAFE QR</div>
+                            <div class="small opacity-90">Warning: This QR is malicious, unencrypted, or carries a suspicious/redirect link. Do NOT proceed or enter your PIN.</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                boxState = 'unverified';
+                signalBannerHtml = `
+                    <div class="d-flex align-items-center gap-3 p-3 rounded mb-3 border bg-secondary text-white">
+                        <i class="bi bi-question-circle-fill fs-2 flex-shrink-0"></i>
+                        <div>
+                            <div class="fw-bold text-uppercase" style="letter-spacing: 0.04em;">QR UNREADABLE</div>
+                            <div class="small opacity-90">No readable QR payload was extracted. Try a sharper image or better lighting.</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
         const evList = (data.evidence || []).map(ev => {
             const sev = (ev.severity || 'Info').toLowerCase();
             const badge = sev === 'critical' ? 'bg-danger' : (sev === 'high' ? 'bg-warning text-dark' : (sev === 'medium' ? 'bg-primary' : 'bg-secondary'));
@@ -309,6 +354,7 @@ const App = {
         el.className = `verifier-result-box ${boxState}`;
         el.style.display = 'block';
         el.innerHTML = `
+            ${signalBannerHtml}
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
                 <div>
                     <div class="d-flex align-items-center gap-2 flex-wrap mb-1">

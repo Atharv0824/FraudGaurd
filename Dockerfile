@@ -27,4 +27,7 @@ RUN mkdir -p /var/www/html/database && \
 # Expose default HTTP port
 EXPOSE 80
 
+# Configure PHP limits for mobile QR/screenshot uploads and reliable API execution
+RUN printf "upload_max_filesize=10M\npost_max_size=12M\nmax_execution_time=60\n" > /usr/local/etc/php/conf.d/fraudguard.ini
+
 CMD ["apache2-foreground"]

@@ -56,7 +56,7 @@ class DetectionResultService
                     : (string)($result['external_reputation_status'] ?? 'not_applicable'),
                 'sum_text'   => $result['summary'] ?? '',
                 'action'     => $result['recommended_action'] ?? '',
-                'raw_json'   => json_encode($result, JSON_UNESCAPED_UNICODE),
+                'raw_json'   => json_encode($result, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}',
                 'inc_ref'    => $result['linked_incident_ref'] ?? null,
                 'ip'         => $ip,
                 'created'    => $result['analyzed_at'] ?? $now,
