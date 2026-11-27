@@ -25,7 +25,7 @@ $error   = '';
 $msg     = $_GET['msg'] ?? '';
 
 if ($msg === 'auth_required') {
-    $error = 'Please sign in to access your portal and track cases.';
+    $error = 'Please sign in to access FraudGuard features and portal services.';
 }
 
 $csrfToken = fg_csrf_token();
@@ -257,13 +257,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </form>
                 <?php endif; ?>
 
-                <div class="auth-divider"><span>public services</span></div>
-
-                <a href="index.php#report-section" class="auth-guest-btn">
-                    <i class="bi bi-shield-exclamation me-2 text-danger"></i>File a Report Without Signing In
-                </a>
-
-                <div class="auth-footer-note">
+                <div class="auth-footer-note mt-4">
                     <?php if ($mode === 'login'): ?>
                         New citizen here? <a href="login.php?mode=register">Create Citizen Account</a>
                     <?php else: ?>

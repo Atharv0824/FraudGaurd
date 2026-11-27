@@ -178,8 +178,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="text-center mt-3 pt-3 border-top" style="border-color: rgba(255,255,255,0.12) !important;">
-            <a href="index.php" class="text-decoration-none small" style="color: #9AB0BE;">
-                <i class="bi bi-arrow-left me-1"></i>Return to Public Portal
+            <a href="login.php" class="text-decoration-none small" style="color: #9AB0BE;">
+                <i class="bi bi-arrow-left me-1"></i>Citizen &amp; Officer Sign In
             </a>
         </div>
     </div>

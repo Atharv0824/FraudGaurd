@@ -21,6 +21,7 @@ require_once __DIR__ . '/../includes/WorkflowService.php';
 require_once __DIR__ . '/../includes/engine/autoload.php';
 
 $pdo = getDB();
+requireApiLogin();
 $method = $_SERVER['REQUEST_METHOD'];
 
 try {

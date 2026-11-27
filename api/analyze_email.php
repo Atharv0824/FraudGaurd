@@ -15,8 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $pdo = getDB();
 initEmailGuardTables($pdo);
 $engine = getDetectionEngine($pdo);
-$user = currentUser();
-$userId = $user ? (int)$user['id'] : null;
+$user = requireApiLogin();
+$userId = (int)$user['id'];
 
 try {
     $raw = file_get_contents('php://input');

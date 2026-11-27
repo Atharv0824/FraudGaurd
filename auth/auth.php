@@ -167,6 +167,20 @@ function requireApiRole(array $allowedRoles): array {
 }
 
 /**
+ * Enforce Authenticated User Session (any valid role) on JSON API Endpoints
+ */
+function requireApiLogin(): array {
+    $user = currentUser();
+    if (!$user) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'Authentication required. Please sign in to use this feature.']);
+        exit;
+    }
+    return $user;
+}
+
+/**
  * Enforce Admin authentication: redirects to admin login if not admin
  */
 function requireAdmin(string $redirect = 'admin-login.php'): array {

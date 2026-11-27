@@ -65,8 +65,8 @@ if ($action === '' && is_array($jsonInput)) {
     $action = trim((string)($jsonInput['action'] ?? ''));
 }
 
-$user = currentUser();
-$userId = $user ? (int)$user['id'] : null;
+$user = requireApiLogin();
+$userId = (int)$user['id'];
 
 // 1. Return integration & monitoring status (NO SECRETS RETURNED)
 if ($action === 'status') {

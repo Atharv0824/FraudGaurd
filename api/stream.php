@@ -10,7 +10,9 @@ header('Cache-Control: no-cache, no-store, must-revalidate');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/constants.php';
+require_once __DIR__ . '/../auth/auth.php';
 
+requireApiLogin();
 $pdo = getDB();
 
 $lastId = isset($_GET['last_id']) ? (int)$_GET['last_id'] : 0;

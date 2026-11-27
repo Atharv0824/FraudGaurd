@@ -16,8 +16,8 @@ require_once __DIR__ . '/../auth/auth.php';
 $pdo = getDB();
 initEmailGuardTables($pdo);
 
-$user = currentUser();
-$userId = $user ? (int)$user['id'] : null;
+$user = requireApiLogin();
+$userId = (int)$user['id'];
 
 $raw = file_get_contents('php://input');
 $jsonInput = json_decode($raw, true) ?? [];

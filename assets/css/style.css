@@ -177,7 +177,7 @@ a:hover {
 }
 
 .navbar-brand-img {
-    height: 38px;
+    height: clamp(44px, 3.6vw, 56px);
     width: auto;
     display: block;
 }

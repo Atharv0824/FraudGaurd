@@ -8,6 +8,10 @@ require_once __DIR__ . '/../config/constants.php';
 require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../auth/auth.php';
 
+if (empty($allowPublicPage)) {
+    requireLogin('login.php');
+}
+
 $currentPage = basename($_SERVER['PHP_SELF'] ?? 'index.php');
 $user = currentUser();
 $isAuth = !empty($user);
@@ -231,6 +235,7 @@ $isDetectionPage = in_array($currentPage, $detectionPages, true);
                             <i class="bi bi-search me-1"></i>Track Docket
                         </a>
                     </li>
+                    <?php if ($isAuth): ?>
                     <li class="nav-item">
                         <a class="nav-link-fg <?= in_array($currentPage, ['dashboard.php', 'officer-dashboard.php', 'citizen-dashboard.php'], true) ? 'active' : '' ?>" href="<?= htmlspecialchars($portalUrl) ?>">
                             <i class="bi bi-speedometer2 me-1"></i><?= htmlspecialchars($portalLabel) ?>
@@ -239,6 +244,7 @@ $isDetectionPage = in_array($currentPage, $detectionPages, true);
                             <?php endif; ?>
                         </a>
                     </li>
+                    <?php endif; ?>
                     <li class="nav-item">
                         <a class="nav-link-fg <?= $currentPage === 'analytics.php' ? 'active' : '' ?>" href="analytics.php">
                             <i class="bi bi-graph-up me-1"></i>Threat Analytics
@@ -248,11 +254,6 @@ $isDetectionPage = in_array($currentPage, $detectionPages, true);
 
                 <!-- Right Side Controls: Wraps cleanly inside mobile drawer, single-line on xl+ -->
                 <div class="d-flex align-items-center gap-2 flex-wrap flex-xl-nowrap mt-3 mt-xl-0">
-                    <!-- Helpline 1930 Pill -->
-                    <a href="tel:1930" class="nav-helpline-pill text-nowrap" title="National Cyber Crime Reporting Helpline (Toll-Free 24x7)">
-                        <i class="bi bi-telephone-fill text-warning"></i>
-                        <span>Helpline <strong>1930</strong></span>
-                    </a>
 
                     <?php if ($isAuth): ?>
                         <!-- USER IS LOGGED IN: Professional User Badge & Dropdown -->

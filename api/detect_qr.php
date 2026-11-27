@@ -9,6 +9,9 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../includes/engine/autoload.php';
 require_once __DIR__ . '/../auth/auth.php';
 
+$user = requireApiLogin();
+$userId = (int)$user['id'];
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'csrf') {
     echo json_encode([
         'success'    => true,

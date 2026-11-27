@@ -11,9 +11,9 @@ require_once __DIR__ . '/../includes/engine/autoload.php';
 require_once __DIR__ . '/../auth/auth.php';
 
 $pdo = getDB();
-$user = currentUser();
-$isAdmin = $user && (($user['role'] ?? '') === 'admin');
-$userId = $user ? (int)$user['id'] : null;
+$user = requireApiLogin();
+$isAdmin = (($user['role'] ?? '') === 'admin');
+$userId = (int)$user['id'];
 
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
