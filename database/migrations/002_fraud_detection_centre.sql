@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS `detection_history` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `scan_ref` VARCHAR(32) NOT NULL UNIQUE,
     `user_id` INT NULL,
-    `detection_type` VARCHAR(32) NOT NULL COMMENT 'email_auto, email_manual, qr, url, phone, upi, image',
+    `detection_type` VARCHAR(32) NOT NULL COMMENT 'url, image',
     `input_summary` VARCHAR(512) NOT NULL,
     `input_hash` VARCHAR(64) NOT NULL,
     `risk_score` INT NOT NULL DEFAULT 0,
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS `detection_evidence` (
 
 CREATE TABLE IF NOT EXISTS `fraud_indicators` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `indicator_type` VARCHAR(32) NOT NULL COMMENT 'phone, upi, url, email_domain, email_address',
+    `indicator_type` VARCHAR(32) NOT NULL COMMENT 'url',
     `indicator_value` VARCHAR(512) NOT NULL,
     `normalized_value` VARCHAR(255) NOT NULL,
     `total_reports` INT NOT NULL DEFAULT 0,
@@ -88,80 +88,10 @@ CREATE TABLE IF NOT EXISTS `indicator_reports` (
     CONSTRAINT `fk_ir_reviewer` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `email_connections` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `user_id` INT NULL,
-    `provider` VARCHAR(32) NOT NULL DEFAULT 'gmail',
-    `email_address` VARCHAR(160) NOT NULL,
-    `encrypted_access_token` TEXT NOT NULL,
-    `encrypted_refresh_token` TEXT NULL,
-    `token_expires_at` INT NOT NULL DEFAULT 0,
-    `scopes` TEXT NULL,
-    `status` VARCHAR(32) NOT NULL DEFAULT 'connected' COMMENT 'connected, expired, revoked, disconnected, error',
-    `monitoring_mode` VARCHAR(32) NOT NULL DEFAULT 'manual' COMMENT 'manual, pubsub, polling',
-    `last_sync_at` DATETIME NULL,
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    INDEX `idx_ec_user` (`user_id`),
-    INDEX `idx_ec_email` (`email_address`),
-    CONSTRAINT `fk_ec_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `email_scan_history` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `user_id` INT NULL,
-    `connection_id` INT NULL,
-    `detection_id` INT NULL,
-    `gmail_msg_id` VARCHAR(128) NULL,
-    `sender_name` VARCHAR(160) NULL,
-    `sender_email` VARCHAR(190) NULL,
-    `sender_domain` VARCHAR(160) NULL,
-    `reply_to` VARCHAR(190) NULL,
-    `subject` VARCHAR(512) NULL,
-    `received_at` DATETIME NULL,
-    `auth_spf` VARCHAR(32) NULL,
-    `auth_dkim` VARCHAR(32) NULL,
-    `auth_dmarc` VARCHAR(32) NULL,
-    `has_suspicious_attachments` TINYINT(1) NOT NULL DEFAULT 0,
-    `attachment_names` TEXT NULL,
-    `risk_score` INT NOT NULL DEFAULT 0,
-    `risk_level` VARCHAR(32) NOT NULL DEFAULT 'Low',
-    `verdict` VARCHAR(32) NOT NULL DEFAULT 'SAFE',
-    `extracted_urls_json` TEXT NULL,
-    `findings_json` LONGTEXT NULL,
-    `incident_ref` VARCHAR(32) NULL,
-    `scanned_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    INDEX `idx_esh_user` (`user_id`),
-    INDEX `idx_esh_msg` (`gmail_msg_id`),
-    INDEX `idx_esh_risk` (`risk_level`),
-    INDEX `idx_esh_scanned` (`scanned_at`),
-    CONSTRAINT `fk_esh_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
-    CONSTRAINT `fk_esh_conn` FOREIGN KEY (`connection_id`) REFERENCES `email_connections` (`id`) ON DELETE SET NULL,
-    CONSTRAINT `fk_esh_det` FOREIGN KEY (`detection_id`) REFERENCES `detection_history` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `email_monitoring_state` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `connection_id` INT NOT NULL,
-    `gmail_email` VARCHAR(160) NOT NULL,
-    `pubsub_topic` VARCHAR(255) NULL,
-    `watch_history_id` VARCHAR(64) NULL,
-    `watch_expiration` BIGINT NULL,
-    `last_history_id` VARCHAR(64) NULL,
-    `polling_interval_sec` INT NOT NULL DEFAULT 300,
-    `is_active` TINYINT(1) NOT NULL DEFAULT 0,
-    `last_poll_at` DATETIME NULL,
-    `last_error` TEXT NULL,
-    `retry_count` INT NOT NULL DEFAULT 0,
-    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY `uq_ems_conn` (`connection_id`),
-    CONSTRAINT `fk_ems_conn` FOREIGN KEY (`connection_id`) REFERENCES `email_connections` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS `notification_logs` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `user_id` INT NULL,
-    `channel` VARCHAR(32) NOT NULL COMMENT 'pubsub, cron_poll, soc_alert',
+    `channel` VARCHAR(32) NOT NULL COMMENT 'soc_alert',
     `event_type` VARCHAR(64) NOT NULL,
     `reference_id` VARCHAR(64) NULL,
     `payload_json` TEXT NULL,
@@ -203,20 +133,4 @@ CREATE TABLE IF NOT EXISTS `app_settings` (
     `setting_key` VARCHAR(128) PRIMARY KEY,
     `setting_value` TEXT NOT NULL,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `gmail_oauth_tokens` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `gmail_address` VARCHAR(160) NOT NULL,
-    `access_token` TEXT NOT NULL,
-    `refresh_token` TEXT NULL,
-    `expires_at` INT NOT NULL DEFAULT 0,
-    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `gmail_scanned_messages` (
-    `gmail_msg_id` VARCHAR(128) PRIMARY KEY,
-    `incident_ref` VARCHAR(32) NULL,
-    `verdict` VARCHAR(32) NOT NULL,
-    `scanned_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

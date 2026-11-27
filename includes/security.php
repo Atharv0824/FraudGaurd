@@ -414,3 +414,26 @@ function fg_validate_real_email(string $email): array {
 
     return ['valid' => true, 'error' => ''];
 }
+
+if (!defined('SENSITIVE_APP_SETTING_KEYS')) {
+    define('SENSITIVE_APP_SETTING_KEYS', [
+        'virustotal_api_key',
+        'safe_browsing_api_key',
+        'image_ml_api_key',
+        'smtp_pass',
+        'resend_api_key',
+        'twilio_auth_token',
+        'fast2sms_api_key',
+    ]);
+}
+
+function getAppSetting(PDO $pdo, string $key, string $envFallback = ''): string {
+    $intel = new \FraudGuard\Engine\ThreatIntelligenceService($pdo);
+    return $intel->getSetting($key, $envFallback);
+}
+
+function setAppSetting(PDO $pdo, string $key, string $value): void {
+    $intel = new \FraudGuard\Engine\ThreatIntelligenceService($pdo);
+    $encrypt = in_array($key, SENSITIVE_APP_SETTING_KEYS, true);
+    $intel->setSetting($key, $value, $encrypt);
+}

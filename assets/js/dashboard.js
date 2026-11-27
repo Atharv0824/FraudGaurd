@@ -1005,7 +1005,6 @@ class DashboardController {
             document.getElementById('set-otp-from').value = s.otp_from_email || '';
             document.getElementById('set-twilio-sid').value = s.twilio_account_sid || '';
             document.getElementById('set-twilio-from').value = s.twilio_from_number || '';
-            document.getElementById('set-google-id').value = s.google_client_id || '';
 
             const setFlag = (id, configured) => {
                 const el = document.getElementById(id);
@@ -1017,8 +1016,6 @@ class DashboardController {
             setFlag('flag-resend', f.resend_api_key_set);
             setFlag('flag-twilio', f.twilio_auth_token_set);
             setFlag('flag-fast2sms', f.fast2sms_api_key_set);
-            setFlag('flag-google-sec', f.google_client_secret_set);
-            setFlag('flag-gemini', f.gemini_api_key_set);
             setFlag('flag-vt', f.virustotal_api_key_set);
             setFlag('flag-gsb', f.safe_browsing_key_set);
         } catch (err) {
@@ -1043,9 +1040,6 @@ class DashboardController {
                 twilio_auth_token: document.getElementById('set-twilio-token').value,
                 twilio_from_number: document.getElementById('set-twilio-from').value.trim(),
                 fast2sms_api_key: document.getElementById('set-fast2sms-key').value,
-                google_client_id: document.getElementById('set-google-id').value.trim(),
-                google_client_secret: document.getElementById('set-google-secret').value,
-                gemini_api_key: document.getElementById('set-gemini-key').value,
                 virustotal_api_key: document.getElementById('set-vt-key').value,
                 safe_browsing_api_key: document.getElementById('set-gsb-key').value
             };
@@ -1057,7 +1051,7 @@ class DashboardController {
             const data = await res.json();
             if (data.success) {
                 App.showToast('SETTINGS SAVED', data.message, 'info');
-                ['set-smtp-pass', 'set-resend-key', 'set-twilio-token', 'set-fast2sms-key', 'set-google-secret', 'set-gemini-key', 'set-vt-key', 'set-gsb-key']
+                ['set-smtp-pass', 'set-resend-key', 'set-twilio-token', 'set-fast2sms-key', 'set-vt-key', 'set-gsb-key']
                     .forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
                 await Promise.all([this.loadAdminSettings(), this.loadAdminOverview()]);
             } else {

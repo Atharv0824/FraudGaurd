@@ -75,41 +75,17 @@ include __DIR__ . '/includes/detection_nav.php';
     </div>
 
     <!-- Module Breakdown Strip -->
-    <div class="row g-2 mb-4">
-        <div class="col-4 col-md-2">
-            <div class="p-2 rounded bg-white border text-center small">
-                <div class="text-secondary">Email Scans</div>
-                <div class="fw-bold fs-5" id="ati-m-email">0</div>
-            </div>
-        </div>
-        <div class="col-4 col-md-2">
-            <div class="p-2 rounded bg-white border text-center small">
-                <div class="text-secondary">QR Scans</div>
-                <div class="fw-bold fs-5" id="ati-m-qr">0</div>
-            </div>
-        </div>
-        <div class="col-4 col-md-2">
-            <div class="p-2 rounded bg-white border text-center small">
+    <div class="row g-3 mb-4">
+        <div class="col-6">
+            <div class="p-3 rounded bg-white border text-center small">
                 <div class="text-secondary">URL Checks</div>
-                <div class="fw-bold fs-5" id="ati-m-url">0</div>
+                <div class="fw-bold fs-4" id="ati-m-url">0</div>
             </div>
         </div>
-        <div class="col-4 col-md-2">
-            <div class="p-2 rounded bg-white border text-center small">
-                <div class="text-secondary">Phone Checks</div>
-                <div class="fw-bold fs-5" id="ati-m-phone">0</div>
-            </div>
-        </div>
-        <div class="col-4 col-md-2">
-            <div class="p-2 rounded bg-white border text-center small">
-                <div class="text-secondary">UPI Checks</div>
-                <div class="fw-bold fs-5" id="ati-m-upi">0</div>
-            </div>
-        </div>
-        <div class="col-4 col-md-2">
-            <div class="p-2 rounded bg-white border text-center small">
+        <div class="col-6">
+            <div class="p-3 rounded bg-white border text-center small">
                 <div class="text-secondary">Image OCR</div>
-                <div class="fw-bold fs-5" id="ati-m-image">0</div>
+                <div class="fw-bold fs-4" id="ati-m-image">0</div>
             </div>
         </div>
     </div>
@@ -155,16 +131,13 @@ include __DIR__ . '/includes/detection_nav.php';
                 <h5 class="fw-bold mb-0" style="color: var(--fg-navy-primary); font-size: 1rem;">
                     <i class="bi bi-shield-check text-success me-2"></i>Fraud Indicator Verification Queue
                 </h5>
-                <small class="text-secondary">Review reported phone numbers, UPI IDs, URLs, and email domains. Only admins can mark indicators as verified.</small>
+                <small class="text-secondary">Review reported URLs / domains and threat indicators. Only admins can mark indicators as verified.</small>
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <input type="text" id="ind-search" class="form-control form-control-fg form-control-sm" style="width: 190px;" placeholder="Search indicator...">
                 <select id="ind-type" class="form-select form-select-fg form-select-sm" style="width: 140px;">
                     <option value="all">All Types</option>
-                    <option value="phone">Phone</option>
-                    <option value="upi">UPI ID</option>
                     <option value="url">URL / Domain</option>
-                    <option value="email_domain">Email Domain</option>
                 </select>
                 <select id="ind-status" class="form-select form-select-fg form-select-sm" style="width: 140px;">
                     <option value="all">All Statuses</option>
@@ -316,11 +289,7 @@ const AdminIntel = {
             document.getElementById('ati-verified-ind').textContent = s.verified_indicators;
             document.getElementById('ati-pending-ind').textContent = `Pending indicators: ${s.pending_indicators} (${s.pending_reports} reports)`;
 
-            document.getElementById('ati-m-email').textContent = s.email_scans;
-            document.getElementById('ati-m-qr').textContent = s.qr_scans;
             document.getElementById('ati-m-url').textContent = s.url_scans;
-            document.getElementById('ati-m-phone').textContent = s.phone_scans;
-            document.getElementById('ati-m-upi').textContent = s.upi_scans;
             document.getElementById('ati-m-image').textContent = s.image_scans;
 
             // Recent suspicious table
@@ -366,11 +335,11 @@ const AdminIntel = {
             this.charts.types = new Chart(tCtx, {
                 type: 'bar',
                 data: {
-                    labels: ['Email', 'QR', 'URL', 'Phone', 'UPI', 'Image'],
+                    labels: ['URL', 'Image'],
                     datasets: [{
                         label: 'Scans',
-                        data: [s.email_scans, s.qr_scans, s.url_scans, s.phone_scans, s.upi_scans, s.image_scans],
-                        backgroundColor: ['#142B3B', '#1E4055', '#D99027', '#C74646', '#2E7D62', '#5A7587'],
+                        data: [s.url_scans, s.image_scans],
+                        backgroundColor: ['#D99027', '#2E7D62'],
                         borderRadius: 4
                     }]
                 },

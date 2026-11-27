@@ -9,7 +9,7 @@ header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../auth/auth.php';
 require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/WorkflowService.php';
-require_once __DIR__ . '/../includes/email_analyzer.php';
+require_once __DIR__ . '/../includes/engine/autoload.php';
 require_once __DIR__ . '/../config/constants.php';
 
 $admin = requireApiRole(['admin']);
@@ -89,15 +89,12 @@ try {
                 'otp_from_email'     => getAppSetting($pdo, 'otp_from_email', 'OTP_FROM_EMAIL'),
                 'twilio_account_sid' => getAppSetting($pdo, 'twilio_account_sid', 'TWILIO_ACCOUNT_SID'),
                 'twilio_from_number' => getAppSetting($pdo, 'twilio_from_number', 'TWILIO_FROM_NUMBER'),
-                'google_client_id'   => getAppSetting($pdo, 'google_client_id', 'GOOGLE_CLIENT_ID'),
             ];
             $configuredFlags = [
                 'smtp_pass_set'          => getAppSetting($pdo, 'smtp_pass', 'SMTP_PASS') !== '',
                 'resend_api_key_set'     => getAppSetting($pdo, 'resend_api_key', 'RESEND_API_KEY') !== '',
                 'twilio_auth_token_set'  => getAppSetting($pdo, 'twilio_auth_token', 'TWILIO_AUTH_TOKEN') !== '',
                 'fast2sms_api_key_set'   => getAppSetting($pdo, 'fast2sms_api_key', 'FAST2SMS_API_KEY') !== '',
-                'google_client_secret_set' => getAppSetting($pdo, 'google_client_secret', 'GOOGLE_CLIENT_SECRET') !== '',
-                'gemini_api_key_set'     => getAppSetting($pdo, 'gemini_api_key', 'GEMINI_API_KEY') !== '',
                 'virustotal_api_key_set' => getAppSetting($pdo, 'virustotal_api_key', 'VIRUSTOTAL_API_KEY') !== '',
                 'safe_browsing_key_set'  => getAppSetting($pdo, 'safe_browsing_api_key', 'GOOGLE_SAFE_BROWSING_KEY') !== '',
             ];
@@ -445,19 +442,8 @@ try {
                 'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from_email',
                 'resend_api_key', 'otp_from_email',
                 'twilio_account_sid', 'twilio_auth_token', 'twilio_from_number', 'fast2sms_api_key',
-                'google_client_id', 'google_client_secret', 'gemini_api_key', 'virustotal_api_key', 'safe_browsing_api_key',
+                'virustotal_api_key', 'safe_browsing_api_key',
             ];
-            if (array_key_exists('google_client_id', $input)) {
-                $cid = trim((string)$input['google_client_id']);
-                if ($cid !== '' && !isValidGoogleClientId($cid)) {
-                    http_response_code(400);
-                    echo json_encode([
-                        'success' => false,
-                        'error'   => 'Invalid Google OAuth Client ID. It must end with .apps.googleusercontent.com from Google Cloud Console (never an email address).'
-                    ]);
-                    exit;
-                }
-            }
             $updated = [];
             foreach ($allowedKeys as $key) {
                 if (!array_key_exists($key, $input)) {

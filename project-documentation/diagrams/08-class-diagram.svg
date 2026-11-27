@@ -1,0 +1,176 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' width='1600' height='1000'>
+<defs>
+  <marker id='arrow-navy' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#1E3A5F'/>
+  </marker>
+  <marker id='arrow-blue' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#1D4ED8'/>
+  </marker>
+  <marker id='arrow-green' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#15803D'/>
+  </marker>
+  <marker id='arrow-red' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#B91C1C'/>
+  </marker>
+  <marker id='arrow-amber' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#B45309'/>
+  </marker>
+  <marker id='arrow-grey' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#475569'/>
+  </marker>
+  <marker id='arrow-open' viewBox='0 0 12 12' refX='10' refY='6' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+    <path d='M 2 2 L 10 6 L 2 10' fill='none' stroke='#1E3A5F' stroke-width='1.8'/>
+  </marker>
+</defs>
+<rect x='0' y='0' width='1600' height='1000' fill='#FFFFFF'/>
+<rect x='16' y='16' width='1568' height='968' rx='8' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.5'/>
+<rect x='16' y='16' width='1568' height='72' rx='8' fill='#0F2744'/>
+<rect x='16' y='74' width='1568' height='14' fill='#0F2744'/>
+<text x='42' y='48' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='22' font-weight='700'>8. UML Class Diagram - FraudGuard PHP Engine</text>
+<text x='42' y='72' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='500'>Actual Classes, Properties, Methods, and Composition/Dependency Relationships</text>
+<text x='1560' y='54' text-anchor='end' fill='#93C5FD' font-family='Segoe UI, Arial, sans-serif' font-size='12' font-weight='600'>FraudGuard URL Fraud Detection System</text>
+<line x1='32' y1='958' x2='1568' y2='958' stroke='#E2E8F0' stroke-width='1'/>
+<text x='36' y='974' fill='#64748B' font-family='Segoe UI, Arial, sans-serif' font-size='11'>FraudGuard BTech Project Documentation &#8226; Source-Verified Architecture (PHP / PDO SQLite / Vanilla JS / External Threat Intel)</text>
+<text x='1564' y='974' text-anchor='end' fill='#64748B' font-family='Segoe UI, Arial, sans-serif' font-size='11'>Scope: URL / Website Fraud Detection &amp; Case Management</text>
+<rect x='575' y='110' width='450' height='199' rx='5' fill='#FFFFFF' stroke='#0F2744' stroke-width='1.8'/>
+<rect x='575' y='110' width='450' height='40' rx='5' fill='#0F2744'/>
+<rect x='575' y='142' width='450' height='8' fill='#0F2744'/>
+<text x='800' y='125' text-anchor='middle' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='10' font-weight='500'>&lt;&lt;Facade&gt;&gt;</text>
+<text x='800' y='142' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>FraudDetectionEngine</text>
+<line x1='575' y1='252' x2='1025' y2='252' stroke='#0F2744' stroke-width='1.3'/>
+<text x='585' y='168' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>+ pdo : PDO</text>
+<text x='585' y='183' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>+ scorer : RiskScoringService</text>
+<text x='585' y='198' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>+ intel : ThreatIntelligenceService</text>
+<text x='585' y='213' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>+ results : DetectionResultService</text>
+<text x='585' y='228' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>+ urlAnalyzer : URLAnalyzer</text>
+<text x='585' y='243' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>+ imageAnalyzer : ImageAnalyzer</text>
+<text x='585' y='270' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ __construct(?PDO $pdo = null)</text>
+<text x='585' y='285' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ analyzeUrl($url, $userId, $save, $opts) : array</text>
+<text x='585' y='300' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ analyzeImageUpload($file, $userId, $save, $opts) : array</text>
+<rect x='35' y='360' width='365' height='259' rx='5' fill='#FFFFFF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='35' y='360' width='365' height='40' rx='5' fill='#1D4ED8'/>
+<rect x='35' y='392' width='365' height='8' fill='#1D4ED8'/>
+<text x='217' y='375' text-anchor='middle' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='10' font-weight='500'>&lt;&lt;Analyzer&gt;&gt;</text>
+<text x='217' y='392' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>URLAnalyzer</text>
+<line x1='35' y1='502' x2='400' y2='502' stroke='#1D4ED8' stroke-width='1.3'/>
+<text x='45' y='418' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- pdo : PDO</text>
+<text x='45' y='433' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- intel : ThreatIntelligenceService</text>
+<text x='45' y='448' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- scorer : RiskScoringService</text>
+<text x='45' y='463' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- SUSPICIOUS_TLDS : const array(22)</text>
+<text x='45' y='478' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- URL_SHORTENERS : const array(14)</text>
+<text x='45' y='493' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- BRAND_DOMAINS : const array(19)</text>
+<text x='45' y='520' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ __construct(PDO, IntelSvc, RiskScorer)</text>
+<text x='45' y='535' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ analyze($rawUrl, $options = []) : array</text>
+<text x='45' y='550' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- inspectRedirectsSafely($url, $max=5) : array</text>
+<text x='45' y='565' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- resolveRelativeUrl($base, $loc) : string</text>
+<text x='45' y='580' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- matchesAnyDomain($host, $official) : bool</text>
+<text x='45' y='595' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- buildSummaryText(...) : string</text>
+<text x='45' y='610' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- invalidResult($url, $msg) : array</text>
+<rect x='420' y='360' width='365' height='214' rx='5' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<rect x='420' y='360' width='365' height='40' rx='5' fill='#475569'/>
+<rect x='420' y='392' width='365' height='8' fill='#475569'/>
+<text x='602' y='375' text-anchor='middle' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='10' font-weight='500'>&lt;&lt;Analyzer&gt;&gt;</text>
+<text x='602' y='392' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>ImageAnalyzer</text>
+<line x1='420' y1='457' x2='785' y2='457' stroke='#475569' stroke-width='1.3'/>
+<text x='430' y='418' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- pdo : PDO</text>
+<text x='430' y='433' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- intel : ThreatIntelligenceService</text>
+<text x='430' y='448' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- scorer : RiskScoringService</text>
+<text x='430' y='475' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ __construct(PDO, IntelSvc, RiskScorer)</text>
+<text x='430' y='490' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ analyzeUpload($file, $options = []) : array</text>
+<text x='430' y='505' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ analyzeStoredImage($path, $meta) : array</text>
+<text x='430' y='520' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ extractPaymentFields($text) : array</text>
+<text x='430' y='535' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- inspectImageMetadata(...) : array</text>
+<text x='430' y='550' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- performOcr($filePath, $clientOcr) : array</text>
+<text x='430' y='565' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- findTesseractBinary() : ?string</text>
+<rect x='805' y='360' width='380' height='229' rx='5' fill='#FFFFFF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='805' y='360' width='380' height='40' rx='5' fill='#1E3A5F'/>
+<rect x='805' y='392' width='380' height='8' fill='#1E3A5F'/>
+<text x='995' y='375' text-anchor='middle' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='10' font-weight='500'>&lt;&lt;Service&gt;&gt;</text>
+<text x='995' y='392' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>ThreatIntelligenceService</text>
+<line x1='805' y1='427' x2='1185' y2='427' stroke='#1E3A5F' stroke-width='1.3'/>
+<text x='815' y='418' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- pdo : PDO</text>
+<text x='815' y='445' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ __construct(PDO $pdo)</text>
+<text x='815' y='460' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ getSetting($key, $envFallback=&quot;&quot;) : string</text>
+<text x='815' y='475' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ setSetting($key, $val, $enc=false) : void</text>
+<text x='815' y='490' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ lookupIndicator($type, $normVal) : array</text>
+<text x='815' y='505' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ searchIncidentMentions($needle) : array</text>
+<text x='815' y='520' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ submitIndicatorReport(...) : array</text>
+<text x='815' y='535' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ checkUrlExternalReputation($url) : array</text>
+<text x='815' y='550' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- checkVirusTotal($url) : array</text>
+<text x='815' y='565' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- checkGoogleSafeBrowsing($url) : array</text>
+<text x='815' y='580' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>- getCachedReputation / saveCachedReputation</text>
+<rect x='1205' y='360' width='365' height='154' rx='5' fill='#FFFFFF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='1205' y='360' width='365' height='40' rx='5' fill='#1E3A5F'/>
+<rect x='1205' y='392' width='365' height='8' fill='#1E3A5F'/>
+<text x='1387' y='375' text-anchor='middle' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='10' font-weight='500'>&lt;&lt;Service&gt;&gt;</text>
+<text x='1387' y='392' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>RiskScoringService</text>
+<line x1='1205' y1='427' x2='1570' y2='427' stroke='#1E3A5F' stroke-width='1.3'/>
+<text x='1215' y='418' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- thresholds : array</text>
+<text x='1215' y='445' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ __construct(?array $thresholds = null)</text>
+<text x='1215' y='460' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ evidence($cat, $sev, $title, $detail,</text>
+<text x='1215' y='475' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>    $weight, $source, $ruleKey, $group) : array</text>
+<text x='1215' y='490' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ score($evidenceItems, $sufficient=true) : array</text>
+<text x='1215' y='505' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ classifyScore(int $score) : string</text>
+<rect x='120' y='705' width='435' height='184' rx='5' fill='#FFFFFF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='120' y='705' width='435' height='40' rx='5' fill='#1E3A5F'/>
+<rect x='120' y='737' width='435' height='8' fill='#1E3A5F'/>
+<text x='337' y='720' text-anchor='middle' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='10' font-weight='500'>&lt;&lt;Repository / Service&gt;&gt;</text>
+<text x='337' y='737' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>DetectionResultService</text>
+<line x1='120' y1='772' x2='555' y2='772' stroke='#1E3A5F' stroke-width='1.3'/>
+<text x='130' y='763' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- pdo : PDO</text>
+<text x='130' y='790' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ __construct(PDO $pdo)</text>
+<text x='130' y='805' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ saveDetection($result, $userId = null) : array</text>
+<text x='130' y='820' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ getDetectionByRef(string $scanRef) : ?array</text>
+<text x='130' y='835' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ getDetectionById(int $id) : ?array</text>
+<text x='130' y='850' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ linkIncident($scanRef, $incidentRef) : void</text>
+<text x='130' y='865' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ linkConvertedIncident($detId, $incRef) : void</text>
+<text x='130' y='880' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ buildPrefillForIncident($refOrId) : ?array</text>
+<rect x='610' y='705' width='470' height='184' rx='5' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<rect x='610' y='705' width='470' height='40' rx='5' fill='#475569'/>
+<rect x='610' y='737' width='470' height='8' fill='#475569'/>
+<text x='845' y='720' text-anchor='middle' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='10' font-weight='500'>&lt;&lt;Case Management Service&gt;&gt;</text>
+<text x='845' y='737' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>WorkflowService</text>
+<line x1='610' y1='772' x2='1080' y2='772' stroke='#475569' stroke-width='1.3'/>
+<text x='620' y='763' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>- pdo : PDO</text>
+<text x='620' y='790' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ __construct(?PDO $pdo = null)</text>
+<text x='620' y='805' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ notifyUser / notifyAdmins(...) : void</text>
+<text x='620' y='820' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ checkOverdueAndNotify() : int</text>
+<text x='620' y='835' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ getOfficerByUserId(int $userId) : ?array</text>
+<text x='620' y='850' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ listOfficersWithWorkload($search = &quot;&quot;) : array</text>
+<text x='620' y='865' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ assignOfficer($reqId, $offId, $adminId, ...) : array</text>
+<text x='620' y='880' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ officerUpdateRequest($reqId, $userId, ...) : array</text>
+<rect x='1135' y='705' width='430' height='169' rx='5' fill='#FFFFFF' stroke='#0F2744' stroke-width='1.8'/>
+<rect x='1135' y='705' width='430' height='40' rx='5' fill='#0F2744'/>
+<rect x='1135' y='737' width='430' height='8' fill='#0F2744'/>
+<text x='1350' y='720' text-anchor='middle' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='10' font-weight='500'>&lt;&lt;Security Helper Module&gt;&gt;</text>
+<text x='1350' y='737' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>security.php &amp; auth.php</text>
+<line x1='1135' y1='772' x2='1565' y2='772' stroke='#0F2744' stroke-width='1.3'/>
+<text x='1145' y='763' fill='#334155' font-family='Consolas, monospace' font-size='9.8'>+ SENSITIVE_APP_SETTING_KEYS : const array</text>
+<text x='1145' y='790' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ fg_require_csrf(?array $jsonInput) : void</text>
+<text x='1145' y='805' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ fg_enforce_rate_limit($bucket, $max, $win) : void</text>
+<text x='1145' y='820' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ fg_validate_url_for_ssrf(string $url) : array</text>
+<text x='1145' y='835' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ fg_encrypt / fg_decrypt(AES-256-GCM) : string</text>
+<text x='1145' y='850' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ fg_validate_real_email(string $email) : array</text>
+<text x='1145' y='865' fill='#0F2744' font-family='Consolas, monospace' font-size='9.8'>+ requireApiLogin() / requireApiRole() / loginUser()</text>
+<path d='M 575 210 L 218 210 L 218 360' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='337' y='190' width='87' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='380' y='202' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>composes (1)</text>
+<path d='M 690 295 L 690 326 L 602 326 L 602 360' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='595' y='307' width='87' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='638' y='319' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>composes (1)</text>
+<path d='M 910 295 L 910 326 L 995 326 L 995 360' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='922' y='307' width='87' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='965' y='319' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>composes (1)</text>
+<path d='M 1025 210 L 1388 210 L 1388 360' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='1182' y='190' width='87' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1225' y='202' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>composes (1)</text>
+<path d='M 575 250 L 505 250 L 505 336 L 410 336 L 410 680 L 335 680 L 335 705' fill='none' stroke='#475569' stroke-width='1.8' stroke-dasharray='6,4' marker-end='url(#arrow-grey)'/>
+<rect x='412' y='316' width='87' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='455' y='328' text-anchor='middle' fill='#475569' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>composes (1)</text>
+<path d='M 218 636 L 218 665 L 995 665 L 995 636' fill='none' stroke='#475569' stroke-width='1.8' stroke-dasharray='6,4' marker-end='url(#arrow-grey)'/>
+<rect x='594' y='645' width='62' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='625' y='657' text-anchor='middle' fill='#475569' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>&lt;&lt;uses&gt;&gt;</text>
+<path d='M 218 665 L 1388 665 L 1388 560' fill='none' stroke='#475569' stroke-width='1.8' stroke-dasharray='6,4' marker-end='url(#arrow-grey)'/>
+<rect x='1159' y='645' width='62' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1190' y='657' text-anchor='middle' fill='#475569' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>&lt;&lt;uses&gt;&gt;</text>
+</svg>

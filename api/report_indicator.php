@@ -33,9 +33,9 @@ try {
     $description = trim((string)($input['description'] ?? ''));
     $evidence = trim((string)($input['evidence_text'] ?? ''));
 
-    if (!in_array($type, ['phone', 'upi', 'url', 'email_domain'], true)) {
+    if ($type !== 'url') {
         http_response_code(400);
-        echo json_encode(['success' => false, 'error' => 'Unsupported indicator type.']);
+        echo json_encode(['success' => false, 'error' => 'Only suspicious URL / domain indicator reports are supported.']);
         exit;
     }
     if ($value === '' || strlen($description) < 10) {
@@ -48,27 +48,7 @@ try {
     }
 
     $engine = new \FraudGuard\Engine\FraudDetectionEngine(getDB());
-
-    // Validate & normalize strictly by type
-    if ($type === 'phone') {
-        $parsed = $engine->phoneAnalyzer->parseAndNormalize($value);
-        if (!$parsed['valid']) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'error' => $parsed['error']]);
-            exit;
-        }
-        $normalized = $parsed['e164'];
-    } elseif ($type === 'upi') {
-        $parsed = $engine->upiAnalyzer->parseUpiInput($value);
-        if (!$parsed['valid']) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'error' => $parsed['error']]);
-            exit;
-        }
-        $normalized = $parsed['vpa'];
-    } else {
-        $normalized = \FraudGuard\Engine\ThreatIntelligenceService::normalizeIndicator($type, $value);
-    }
+    $normalized = \FraudGuard\Engine\ThreatIntelligenceService::normalizeIndicator('url', $value);
 
     $user = currentUser();
     $userId = $user ? (int)$user['id'] : null;

@@ -1,0 +1,254 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' width='1600' height='1000'>
+<defs>
+  <marker id='arrow-navy' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#1E3A5F'/>
+  </marker>
+  <marker id='arrow-blue' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#1D4ED8'/>
+  </marker>
+  <marker id='arrow-green' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#15803D'/>
+  </marker>
+  <marker id='arrow-red' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#B91C1C'/>
+  </marker>
+  <marker id='arrow-amber' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#B45309'/>
+  </marker>
+  <marker id='arrow-grey' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#475569'/>
+  </marker>
+  <marker id='arrow-open' viewBox='0 0 12 12' refX='10' refY='6' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+    <path d='M 2 2 L 10 6 L 2 10' fill='none' stroke='#1E3A5F' stroke-width='1.8'/>
+  </marker>
+</defs>
+<rect x='0' y='0' width='1600' height='1000' fill='#FFFFFF'/>
+<rect x='16' y='16' width='1568' height='968' rx='8' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.5'/>
+<rect x='16' y='16' width='1568' height='72' rx='8' fill='#0F2744'/>
+<rect x='16' y='74' width='1568' height='14' fill='#0F2744'/>
+<text x='42' y='48' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='22' font-weight='700'>1. System Architecture Diagram</text>
+<text x='42' y='72' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='500'>Layered Architecture of FraudGuard URL Fraud Detection &amp; Case Management Portal</text>
+<text x='1560' y='54' text-anchor='end' fill='#93C5FD' font-family='Segoe UI, Arial, sans-serif' font-size='12' font-weight='600'>FraudGuard URL Fraud Detection System</text>
+<line x1='32' y1='958' x2='1568' y2='958' stroke='#E2E8F0' stroke-width='1'/>
+<text x='36' y='974' fill='#64748B' font-family='Segoe UI, Arial, sans-serif' font-size='11'>FraudGuard BTech Project Documentation &#8226; Source-Verified Architecture (PHP / PDO SQLite / Vanilla JS / External Threat Intel)</text>
+<text x='1564' y='974' text-anchor='end' fill='#64748B' font-family='Segoe UI, Arial, sans-serif' font-size='11'>Scope: URL / Website Fraud Detection &amp; Case Management</text>
+<rect x='38' y='110' width='210' height='820' rx='10' fill='#F8FAFC' stroke='#94A3B8' stroke-width='1.5' stroke-dasharray='6,4'/>
+<rect x='50' y='99' width='143.6' height='22' rx='4' fill='#1E3A5F'/>
+<text x='61' y='114' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='11.5' font-weight='700'>Actors / Clients</text>
+<circle cx='143' cy='169' r='13' fill='#EFF6FF' stroke='#0F2744' stroke-width='2'/>
+<line x1='143' y1='182' x2='143' y2='217' stroke='#0F2744' stroke-width='2'/>
+<line x1='121' y1='195' x2='165' y2='195' stroke='#0F2744' stroke-width='2'/>
+<line x1='143' y1='217' x2='126' y2='243' stroke='#0F2744' stroke-width='2'/>
+<line x1='143' y1='217' x2='160' y2='243' stroke='#0F2744' stroke-width='2'/>
+<text x='143' y='263' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>Citizen User</text>
+<text x='143' y='279' text-anchor='middle' fill='#475569' font-family='Segoe UI, Arial, sans-serif' font-size='11'>URL Checks &amp; Reports</text>
+<circle cx='143' cy='404' r='13' fill='#EFF6FF' stroke='#0F2744' stroke-width='2'/>
+<line x1='143' y1='417' x2='143' y2='452' stroke='#0F2744' stroke-width='2'/>
+<line x1='121' y1='430' x2='165' y2='430' stroke='#0F2744' stroke-width='2'/>
+<line x1='143' y1='452' x2='126' y2='478' stroke='#0F2744' stroke-width='2'/>
+<line x1='143' y1='452' x2='160' y2='478' stroke='#0F2744' stroke-width='2'/>
+<text x='143' y='498' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>Investigating Officer</text>
+<text x='143' y='514' text-anchor='middle' fill='#475569' font-family='Segoe UI, Arial, sans-serif' font-size='11'>Case Investigation</text>
+<circle cx='143' cy='649' r='13' fill='#EFF6FF' stroke='#0F2744' stroke-width='2'/>
+<line x1='143' y1='662' x2='143' y2='697' stroke='#0F2744' stroke-width='2'/>
+<line x1='121' y1='675' x2='165' y2='675' stroke='#0F2744' stroke-width='2'/>
+<line x1='143' y1='697' x2='126' y2='723' stroke='#0F2744' stroke-width='2'/>
+<line x1='143' y1='697' x2='160' y2='723' stroke='#0F2744' stroke-width='2'/>
+<text x='143' y='743' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='700'>SOC Administrator</text>
+<text x='143' y='759' text-anchor='middle' fill='#475569' font-family='Segoe UI, Arial, sans-serif' font-size='11'>Threat Intel &amp; API Keys</text>
+<rect x='285' y='110' width='290' height='820' rx='10' fill='#F8FAFC' stroke='#1D4ED8' stroke-width='1.5' stroke-dasharray='6,4'/>
+<rect x='297' y='99' width='295.6' height='22' rx='4' fill='#1E3A5F'/>
+<text x='308' y='114' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='11.5' font-weight='700'>Frontend UI Layer (Bootstrap 5 + JS)</text>
+<rect x='305' y='155' width='250' height='105' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='305' y='155' width='250' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='305' y='173' width='250' height='12' fill='#1D4ED8'/>
+<text x='430' y='175' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Public &amp; Quick Verifier</text>
+<text x='430' y='203' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>index.php, assets/js/app.js</text>
+<text x='430' y='220' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Home URL Checker &amp; SMS Triage</text>
+<text x='430' y='237' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Bootstrap 5 + Bootstrap Icons</text>
+<rect x='305' y='290' width='250' height='125' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='305' y='290' width='250' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='305' y='308' width='250' height='12' fill='#1D4ED8'/>
+<text x='430' y='310' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>URL &amp; Detection Centre UI</text>
+<text x='430' y='338' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>url-checker.php (UrlModule)</text>
+<text x='430' y='355' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>fraud-detection.php, image-analyzer.php</text>
+<text x='430' y='372' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>detection-history.php (Report UI)</text>
+<text x='430' y='389' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>App.renderDetectionReport()</text>
+<rect x='305' y='445' width='250' height='115' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='305' y='445' width='250' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='305' y='463' width='250' height='12' fill='#1D4ED8'/>
+<text x='430' y='465' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Auth &amp; Incident Portals</text>
+<text x='430' y='493' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>login.php, register.php, admin-login.php</text>
+<text x='430' y='510' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>track.php, analytics.php (Chart.js)</text>
+<text x='430' y='527' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>citizen-dashboard / officer-dashboard</text>
+<rect x='305' y='590' width='250' height='115' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='305' y='590' width='250' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='305' y='608' width='250' height='12' fill='#1D4ED8'/>
+<text x='430' y='610' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Admin SOC &amp; Threat Console</text>
+<text x='430' y='638' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>dashboard.php (assets/js/dashboard.js)</text>
+<text x='430' y='655' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>admin-threat-intel.php</text>
+<text x='430' y='672' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Encrypted VT/GSB API Key Setup</text>
+<rect x='305' y='735' width='250' height='110' rx='8' fill='#F1F5F9' stroke='#475569' stroke-width='1.8'/>
+<text x='430' y='759' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Client Security Controls</text>
+<text x='430' y='779' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Mandatory Session Gate</text>
+<text x='430' y='796' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>X-CSRF-Token Header Injection</text>
+<text x='430' y='813' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Client Input Validation</text>
+<rect x='615' y='110' width='275' height='820' rx='10' fill='#F8FAFC' stroke='#1E3A5F' stroke-width='1.5' stroke-dasharray='6,4'/>
+<rect x='627' y='99' width='227.2' height='22' rx='4' fill='#1E3A5F'/>
+<text x='638' y='114' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='11.5' font-weight='700'>Backend API &amp; Security Gate</text>
+<rect x='635' y='155' width='235' height='145' rx='8' fill='#EFF6FF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='635' y='155' width='235' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='635' y='173' width='235' height='12' fill='#1E3A5F'/>
+<text x='752' y='175' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Auth &amp; RBAC Module</text>
+<text x='752' y='203' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>auth/auth.php</text>
+<text x='752' y='220' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Session Lifecycle &amp; Bcrypt Auth</text>
+<text x='752' y='237' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Role Guards: citizen, officer, admin</text>
+<text x='752' y='254' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>fg_validate_real_email() (MX DNS)</text>
+<rect x='635' y='330' width='235' height='165' rx='8' fill='#EFF6FF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='635' y='330' width='235' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='635' y='348' width='235' height='12' fill='#1E3A5F'/>
+<text x='752' y='350' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Security &amp; SSRF Guard</text>
+<text x='752' y='378' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>includes/security.php</text>
+<text x='752' y='395' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>fg_require_csrf() &amp; Rate Limiter</text>
+<text x='752' y='412' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>fg_encrypt / fg_decrypt (AES-256-GCM)</text>
+<text x='752' y='429' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>fg_validate_url_for_ssrf()</text>
+<text x='752' y='446' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>(Blocks RFC1918, Loopback, Link-local)</text>
+<rect x='635' y='525' width='235' height='200' rx='8' fill='#EFF6FF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='635' y='525' width='235' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='635' y='543' width='235' height='12' fill='#1E3A5F'/>
+<text x='752' y='545' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>REST / JSON API Endpoints</text>
+<text x='752' y='573' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>POST api/detect_url.php</text>
+<text x='752' y='590' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>POST api/detect_image.php</text>
+<text x='752' y='607' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>GET  api/detection_history.php</text>
+<text x='752' y='624' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>POST api/report_indicator.php</text>
+<text x='752' y='641' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>GET/POST api/admin_threat_intel.php</text>
+<text x='752' y='658' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>GET/POST api/admin_management.php</text>
+<text x='752' y='675' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>GET/POST api/incidents.php</text>
+<rect x='635' y='755' width='235' height='110' rx='8' fill='#F1F5F9' stroke='#475569' stroke-width='1.8'/>
+<text x='752' y='779' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Workflow Engine</text>
+<text x='752' y='799' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>includes/WorkflowService.php</text>
+<text x='752' y='816' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Officer Assignment &amp; SLA Check</text>
+<text x='752' y='833' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>In-App Notifications</text>
+<rect x='930' y='110' width='355' height='620' rx='10' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.5'/>
+<rect x='942' y='99' width='318.4' height='22' rx='4' fill='#1E3A5F'/>
+<text x='953' y='114' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='11.5' font-weight='700'>FraudDetectionEngine (includes/engine/)</text>
+<rect x='950' y='150' width='315' height='65' rx='8' fill='#1E3A5F' stroke='#0F2744' stroke-width='1.8'/>
+<text x='1107' y='174' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>FraudDetectionEngine Facade</text>
+<text x='1107' y='194' text-anchor='middle' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>analyzeUrl()  |  analyzeImageUpload()</text>
+<rect x='950' y='235' width='315' height='220' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='950' y='235' width='315' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='950' y='253' width='315' height='12' fill='#1D4ED8'/>
+<text x='1107' y='255' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>URLAnalyzer (URL Detection Module)</text>
+<text x='962' y='283' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>1. Preprocessing: normalize, parse_url, http/https</text>
+<text x='962' y='300' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>2. Structure: Raw IP, port, @ userinfo, IDN, depth</text>
+<text x='962' y='317' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>3. Domain/Host: 22 risky TLDs, 14 URL shorteners,</text>
+<text x='962' y='334' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>   15 free hosts, hyphens, .apk/.exe payload ext</text>
+<text x='962' y='351' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>4. Brand Lookalike: 19 Indian banks/gov + Levenshtein=1</text>
+<text x='962' y='368' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>5. Phishing Lexical Keywords &amp; Suspicious Queries</text>
+<text x='962' y='385' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>6. SSRF-Safe Redirect Chain Probing (max 4 hops)</text>
+<rect x='950' y='475' width='150' height='115' rx='8' fill='#EFF6FF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='950' y='475' width='150' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='950' y='493' width='150' height='12' fill='#1E3A5F'/>
+<text x='1025' y='495' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>RiskScoringService</text>
+<text x='1025' y='523' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Deduplicate rule_key</text>
+<text x='1025' y='540' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>25% group decay</text>
+<text x='1025' y='557' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Threat floor &gt;= 75</text>
+<text x='1025' y='574' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Thresholds 0..100</text>
+<rect x='1115' y='475' width='150' height='115' rx='8' fill='#EFF6FF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='1115' y='475' width='150' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='1115' y='493' width='150' height='12' fill='#1E3A5F'/>
+<text x='1190' y='495' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>ThreatIntelService</text>
+<text x='1190' y='523' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>fraud_indicators DB</text>
+<text x='1190' y='540' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>incidents search</text>
+<text x='1190' y='557' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>30-min API Cache</text>
+<text x='1190' y='574' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>VT v3 &amp; GSB v4</text>
+<rect x='950' y='610' width='150' height='95' rx='8' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<text x='1025' y='634' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>ImageAnalyzer</text>
+<text x='1025' y='654' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>MIME &amp; EXIF check</text>
+<text x='1025' y='671' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Tesseract OCR text</text>
+<text x='1025' y='688' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Cross-check Intel DB</text>
+<rect x='1115' y='610' width='150' height='95' rx='8' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<text x='1190' y='634' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>DetectionResultSvc</text>
+<text x='1190' y='654' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Persist history</text>
+<text x='1190' y='671' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Evidence rows</text>
+<text x='1190' y='688' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Incident prefill</text>
+<rect x='1320' y='110' width='245' height='315' rx='10' fill='#F8FAFC' stroke='#B45309' stroke-width='1.5' stroke-dasharray='6,4'/>
+<rect x='1332' y='99' width='189.2' height='22' rx='4' fill='#1E3A5F'/>
+<text x='1343' y='114' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='11.5' font-weight='700'>External Security APIs</text>
+<rect x='1340' y='155' width='205' height='110' rx='8' fill='#FFFBEB' stroke='#B45309' stroke-width='1.8'/>
+<text x='1442' y='179' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>VirusTotal API v3</text>
+<text x='1442' y='199' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>GET /api/v3/urls/{id}</text>
+<text x='1442' y='216' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>POST /api/v3/urls (on 404)</text>
+<text x='1442' y='233' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>malicious/suspicious counts</text>
+<rect x='1340' y='290' width='205' height='110' rx='8' fill='#FFFBEB' stroke='#B45309' stroke-width='1.8'/>
+<text x='1442' y='314' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Google Safe Browsing v4</text>
+<text x='1442' y='334' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>POST /v4/threatMatches:find</text>
+<text x='1442' y='351' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>MALWARE, SOCIAL_ENGINEERING</text>
+<text x='1442' y='368' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11.5'>UNWANTED_SOFTWARE</text>
+<rect x='1320' y='455' width='245' height='475' rx='10' fill='#F8FAFC' stroke='#1E3A5F' stroke-width='1.5' stroke-dasharray='6,4'/>
+<rect x='1332' y='444' width='242.4' height='22' rx='4' fill='#1E3A5F'/>
+<text x='1343' y='459' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='11.5' font-weight='700'>Data Persistence (PDO SQLite)</text>
+<path d='M 1340 507 L 1340 613 A 102 12 0 0 0 1545 613 L 1545 507 Z' fill='#EFF6FF' stroke='#1E3A5F' stroke-width='1.8'/>
+<ellipse cx='1442' cy='507' rx='102' ry='12' fill='#DBEAFE' stroke='#1E3A5F' stroke-width='1.8'/>
+<text x='1442' y='531' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='13.5' font-weight='700'>fraud_sentinel.sqlite</text>
+<text x='1442' y='550' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11'>detection_history</text>
+<text x='1442' y='566' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11'>detection_evidence</text>
+<text x='1442' y='582' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11'>fraud_indicators</text>
+<text x='1442' y='598' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11'>api_reputation_cache</text>
+<path d='M 1340 662 L 1340 768 A 102 12 0 0 0 1545 768 L 1545 662 Z' fill='#EFF6FF' stroke='#1E3A5F' stroke-width='1.8'/>
+<ellipse cx='1442' cy='662' rx='102' ry='12' fill='#DBEAFE' stroke='#1E3A5F' stroke-width='1.8'/>
+<text x='1442' y='686' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='13.5' font-weight='700'>Case &amp; Auth Tables</text>
+<text x='1442' y='705' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11'>users, officers, user_sessions</text>
+<text x='1442' y='721' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11'>incidents, request_assignments</text>
+<text x='1442' y='737' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11'>app_settings (AES-256-GCM)</text>
+<text x='1442' y='753' text-anchor='middle' fill='#334155' font-family='Consolas, monospace' font-size='11'>admin_audit_logs, notifications</text>
+<rect x='1340' y='800' width='205' height='105' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/>
+<text x='1442' y='824' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Detection Outcomes</text>
+<text x='1442' y='844' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Low (0-29 Official)</text>
+<text x='1442' y='861' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Unverified (&lt;30 Unknown)</text>
+<text x='1442' y='878' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Medium (30-59) | High (60-79)</text>
+<text x='1442' y='895' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Critical (80-100) | Inconclusive</text>
+<path d='M 185 210 L 305 210' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='214' y='191' width='62' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='245' y='203' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>HTTPS UI</text>
+<path d='M 185 445 L 305 480' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='205' y='443' width='81' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='245' y='455' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>Case Portal</text>
+<path d='M 185 690 L 305 650' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='211' y='651' width='68' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='245' y='663' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>SOC Admin</text>
+<path d='M 555 210 L 635 210' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='558' y='191' width='75' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='595' y='203' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>Auth Check</text>
+<path d='M 555 355 L 635 575' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='539' y='446' width='112' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='595' y='458' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>POST JSON + CSRF</text>
+<path d='M 555 645 L 635 645' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='561' y='626' width='68' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='595' y='638' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>Admin API</text>
+<path d='M 870 560 L 950 185' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='867' y='353' width='87' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='910' y='365' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>analyzeUrl()</text>
+<path d='M 870 610 L 950 655' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='860' y='613' width='100' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='910' y='625' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>analyzeImage()</text>
+<path d='M 870 400 L 950 400' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='873' y='381' width='75' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='910' y='393' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>SSRF Check</text>
+<path d='M 1265 515 L 1340 210' fill='none' stroke='#B45309' stroke-width='1.8' marker-end='url(#arrow-amber)'/>
+<rect x='1268' y='343' width='68' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1302' y='355' text-anchor='middle' fill='#B45309' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>cURL JSON</text>
+<path d='M 1265 545 L 1340 345' fill='none' stroke='#B45309' stroke-width='1.8' marker-end='url(#arrow-amber)'/>
+<rect x='1268' y='426' width='68' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1302' y='438' text-anchor='middle' fill='#B45309' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>cURL JSON</text>
+<path d='M 1265 655 L 1340 560' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='1262' y='588' width='81' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1302' y='600' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>Save Result</text>
+<path d='M 870 810 L 1340 715' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='1077' y='743' width='56' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1105' y='755' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>PDO SQL</text>
+<path d='M 1190 590 L 1190 610' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<path d='M 1025 455 L 1025 475' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='994' y='446' width='62' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1025' y='458' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>Findings</text>
+</svg>

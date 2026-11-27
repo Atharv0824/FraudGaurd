@@ -24,10 +24,7 @@
                 <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
                     <li><a href="index.php"><i class="bi bi-chevron-right me-1 small"></i>Home</a></li>
                     <li><a href="fraud-detection.php"><i class="bi bi-chevron-right me-1 small"></i>Detection Centre</a></li>
-                    <li><a href="email-guard.php"><i class="bi bi-chevron-right me-1 small"></i>Gmail &amp; Email Guard</a></li>
-                    <li><a href="qr-scanner.php"><i class="bi bi-chevron-right me-1 small"></i>QR Fraud Detector</a></li>
                     <li><a href="url-checker.php"><i class="bi bi-chevron-right me-1 small"></i>URL Inspector</a></li>
-                    <li><a href="phone-upi-checker.php"><i class="bi bi-chevron-right me-1 small"></i>Phone &amp; UPI Checker</a></li>
                     <li><a href="image-analyzer.php"><i class="bi bi-chevron-right me-1 small"></i>Screenshot Analyzer</a></li>
                     <li><a href="detection-history.php"><i class="bi bi-chevron-right me-1 small"></i>Detection History</a></li>
                     <li><a href="index.php#report-section"><i class="bi bi-chevron-right me-1 small"></i>Report Incident</a></li>

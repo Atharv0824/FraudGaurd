@@ -34,8 +34,7 @@ if ($isAuth) {
     }
 }
 $detectionPages = [
-    'fraud-detection.php', 'email-guard.php', 'qr-scanner.php',
-    'url-checker.php', 'phone-upi-checker.php', 'image-analyzer.php',
+    'fraud-detection.php', 'url-checker.php', 'image-analyzer.php',
     'detection-history.php', 'admin-threat-intel.php'
 ];
 $isDetectionPage = in_array($currentPage, $detectionPages, true);
@@ -186,23 +185,8 @@ $isDetectionPage = in_array($currentPage, $detectionPages, true);
                             </li>
                             <li><hr class="dropdown-divider my-1"></li>
                             <li>
-                                <a class="dropdown-item py-2 small d-flex align-items-center gap-2" href="email-guard.php">
-                                    <i class="bi bi-envelope-exclamation text-danger"></i>Gmail &amp; Email Scanner
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item py-2 small d-flex align-items-center gap-2" href="qr-scanner.php">
-                                    <i class="bi bi-qr-code-scan text-primary"></i>QR Code Fraud Detector
-                                </a>
-                            </li>
-                            <li>
                                 <a class="dropdown-item py-2 small d-flex align-items-center gap-2" href="url-checker.php">
                                     <i class="bi bi-link-45deg text-warning"></i>URL &amp; Website Inspector
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item py-2 small d-flex align-items-center gap-2" href="phone-upi-checker.php">
-                                    <i class="bi bi-telephone-x text-danger"></i>Phone &amp; UPI Checker
                                 </a>
                             </li>
                             <li>

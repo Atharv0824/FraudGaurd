@@ -1,0 +1,155 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' width='1600' height='1000'>
+<defs>
+  <marker id='arrow-navy' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#1E3A5F'/>
+  </marker>
+  <marker id='arrow-blue' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#1D4ED8'/>
+  </marker>
+  <marker id='arrow-green' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#15803D'/>
+  </marker>
+  <marker id='arrow-red' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#B91C1C'/>
+  </marker>
+  <marker id='arrow-amber' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#B45309'/>
+  </marker>
+  <marker id='arrow-grey' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#475569'/>
+  </marker>
+  <marker id='arrow-open' viewBox='0 0 12 12' refX='10' refY='6' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+    <path d='M 2 2 L 10 6 L 2 10' fill='none' stroke='#1E3A5F' stroke-width='1.8'/>
+  </marker>
+</defs>
+<rect x='0' y='0' width='1600' height='1000' fill='#FFFFFF'/>
+<rect x='16' y='16' width='1568' height='968' rx='8' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.5'/>
+<rect x='16' y='16' width='1568' height='72' rx='8' fill='#0F2744'/>
+<rect x='16' y='74' width='1568' height='14' fill='#0F2744'/>
+<text x='42' y='48' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='22' font-weight='700'>2. Proposed System Diagram</text>
+<text x='42' y='72' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='500'>End-to-End FraudGuard URL Threat Analysis, Scoring, and Dashboard Pipeline</text>
+<text x='1560' y='54' text-anchor='end' fill='#93C5FD' font-family='Segoe UI, Arial, sans-serif' font-size='12' font-weight='600'>FraudGuard URL Fraud Detection System</text>
+<line x1='32' y1='958' x2='1568' y2='958' stroke='#E2E8F0' stroke-width='1'/>
+<text x='36' y='974' fill='#64748B' font-family='Segoe UI, Arial, sans-serif' font-size='11'>FraudGuard BTech Project Documentation &#8226; Source-Verified Architecture (PHP / PDO SQLite / Vanilla JS / External Threat Intel)</text>
+<text x='1564' y='974' text-anchor='end' fill='#64748B' font-family='Segoe UI, Arial, sans-serif' font-size='11'>Scope: URL / Website Fraud Detection &amp; Case Management</text>
+<rect x='60' y='200' width='220' height='135' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='60' y='200' width='220' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='60' y='218' width='220' height='12' fill='#1D4ED8'/>
+<text x='170' y='220' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>1. User Input</text>
+<text x='170' y='248' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Authenticated Citizen / Staff</text>
+<text x='170' y='265' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Enters suspicious URL in</text>
+<text x='170' y='282' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>url-checker.php or Home UI</text>
+<text x='170' y='299' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Optional Redirect &amp; API toggles</text>
+<rect x='335' y='200' width='240' height='135' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='335' y='200' width='240' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='335' y='218' width='240' height='12' fill='#1D4ED8'/>
+<text x='455' y='220' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>2. Validation &amp; Security</text>
+<text x='455' y='248' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Require Login + Rate Limit (40/60s)</text>
+<text x='455' y='265' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>CSRF Token Verification</text>
+<text x='455' y='282' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Prepend http:// if scheme omitted</text>
+<text x='455' y='299' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Parse &amp; allow http/https only</text>
+<rect x='630' y='165' width='290' height='210' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='630' y='165' width='290' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='630' y='183' width='290' height='12' fill='#1D4ED8'/>
+<text x='775' y='185' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>3. URL Analysis &amp; Features</text>
+<text x='642' y='213' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Host &amp; Structure: Raw IP, unusual port,</text>
+<text x='642' y='230' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>  @ userinfo, xn-- IDN, &gt;=4 subdomains</text>
+<text x='642' y='247' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Domain Reputation: 22 suspicious TLDs,</text>
+<text x='642' y='264' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>  14 shorteners, 15 free-host domains</text>
+<text x='642' y='281' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Content Signals: &gt;=2 hyphens, 18+ phish</text>
+<text x='642' y='298' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>  keywords, .apk/.exe payload, queries</text>
+<text x='642' y='315' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Brand Spoofing: 19 Indian brands + Lev=1</text>
+<rect x='975' y='165' width='275' height='210' rx='8' fill='#EFF6FF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='975' y='165' width='275' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='975' y='183' width='275' height='12' fill='#1E3A5F'/>
+<text x='1112' y='185' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>4. Security &amp; Threat Intel</text>
+<text x='987' y='213' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>SSRF-Protected Redirect Tracer:</text>
+<text x='987' y='230' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>  Blocks private/loopback/link-local IPs</text>
+<text x='987' y='247' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>  Traces max 4 HTTP redirect hops</text>
+<text x='987' y='264' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Local DB: fraud_indicators &amp; incidents</text>
+<text x='987' y='281' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>VirusTotal v3 &amp; Safe Browsing v4:</text>
+<text x='987' y='298' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>  Queried if configured &amp; enabled</text>
+<text x='987' y='315' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>  30-min SQLite cache (api_reputation_cache)</text>
+<rect x='1305' y='180' width='235' height='175' rx='8' fill='#EFF6FF' stroke='#0F2744' stroke-width='1.8'/>
+<rect x='1305' y='180' width='235' height='30' rx='8' fill='#0F2744'/>
+<rect x='1305' y='198' width='235' height='12' fill='#0F2744'/>
+<text x='1422' y='200' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>5. Detection Engine</text>
+<text x='1422' y='228' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Deterministic Hybrid Logic:</text>
+<text x='1422' y='245' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Rule-Based Heuristics</text>
+<text x='1422' y='262' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>+ Domain/Brand Matching</text>
+<text x='1422' y='279' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>+ Redirect Chain Inspection</text>
+<text x='1422' y='296' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>+ External Threat Intel APIs</text>
+<text x='1422' y='313' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>(No fabricated ML claims)</text>
+<rect x='1140' y='460' width='395' height='195' rx='8' fill='#EFF6FF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='1140' y='460' width='395' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='1140' y='478' width='395' height='12' fill='#1E3A5F'/>
+<text x='1337' y='480' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>6. Risk Classification (RiskScoringService)</text>
+<text x='1152' y='508' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Deduplicate by rule_key; apply 25% decay within correlation_group</text>
+<text x='1152' y='525' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Enforce Threat-Intel Priority Floor &gt;= 75 on VT/GSB/DB High/Critical hit</text>
+<text x='1152' y='542' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Thresholds (0-100):</text>
+<text x='1152' y='559' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>  80-100: Critical Risk   |   60-79: High Risk   |   30-59: Medium</text>
+<text x='1152' y='576' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>  0-29 Official DB Match: Low Risk (Safe)</text>
+<text x='1152' y='593' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>  0-29 Unreported Unknown Domain: Reclassified as Unverified</text>
+<rect x='610' y='460' width='440' height='195' rx='8' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='610' y='460' width='440' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='610' y='478' width='440' height='12' fill='#1D4ED8'/>
+<text x='830' y='480' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>7. Result Generation &amp; Scan Storage</text>
+<text x='622' y='508' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Generate Unique Reference (e.g. FG-SCAN-XXXXXX)</text>
+<text x='622' y='525' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Build Human-Readable Summary &amp; Recommended Action</text>
+<text x='622' y='542' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Save Scan Summary to detection_history (PDO SQLite)</text>
+<text x='622' y='559' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Save Finding Details &amp; Weights to detection_evidence</text>
+<text x='622' y='576' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Return Structured JSON Response + Evidence Breakdown to Browser</text>
+<rect x='60' y='460' width='460' height='195' rx='8' fill='#EFF6FF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='60' y='460' width='460' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='60' y='478' width='460' height='12' fill='#1E3A5F'/>
+<text x='290' y='480' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>8. User Dashboard, History &amp; Case Escalation</text>
+<text x='72' y='508' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Detection Report Card: Risk Gauge, Domain Badge, Redirect Hops, API Status</text>
+<text x='72' y='525' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Scan History (detection-history.php): Search, Filter, Inspect Past Scans</text>
+<text x='72' y='542' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>One-Click Escalation: Prefill Report Incident Form from scan_ref</text>
+<text x='72' y='559' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Community Reporting (report_indicator.php): Submit Malicious URLs to SOC</text>
+<text x='72' y='576' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Admin Threat Intel Console (admin-threat-intel.php): Verify &amp; Analytics</text>
+<rect x='60' y='725' width='1480' height='185' rx='10' fill='#F8FAFC' stroke='#94A3B8' stroke-width='1.5' stroke-dasharray='6,4'/>
+<rect x='72' y='714' width='341.2' height='22' rx='4' fill='#1E3A5F'/>
+<text x='83' y='729' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='11.5' font-weight='700'>System Advantages &amp; Engineering Safeguards</text>
+<rect x='90' y='765' width='330' height='120' rx='8' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.8'/>
+<text x='255' y='789' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Zero Client Exposure</text>
+<text x='255' y='809' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Server inspects links &amp; redirects safely.</text>
+<text x='255' y='826' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Browser never opens malicious payload</text>
+<text x='255' y='843' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>or executes untrusted phishing scripts.</text>
+<rect x='450' y='765' width='330' height='120' rx='8' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.8'/>
+<text x='615' y='789' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Anti-SSRF Protection</text>
+<text x='615' y='809' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>fg_validate_url_for_ssrf() resolves DNS</text>
+<text x='615' y='826' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>and blocks 127.0.0.0/8, 10/8, 172.16/12,</text>
+<text x='615' y='843' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>192.168/16 &amp; 169.254.0.0/16 metadata.</text>
+<rect x='810' y='765' width='330' height='120' rx='8' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.8'/>
+<text x='975' y='789' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>No False-Green Unknowns</text>
+<text x='975' y='809' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Unknown unreported domains &lt; 30</text>
+<text x='975' y='826' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>score are explicitly marked Unverified</text>
+<text x='975' y='843' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>rather than falsely green-listed.</text>
+<rect x='1170' y='765' width='340' height='120' rx='8' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.8'/>
+<text x='1340' y='789' text-anchor='middle' fill='#0F2744' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>Unified SOC Integration</text>
+<text x='1340' y='809' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Every saved URL scan links directly to</text>
+<text x='1340' y='826' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>Incident Intake &amp; Officer Assignment</text>
+<text x='1340' y='843' text-anchor='middle' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>workflow (incidents table).</text>
+<path d='M 280 267 L 335 267' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='292' y='248' width='30' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='307' y='260' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>URL</text>
+<path d='M 575 267 L 630 267' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='578' y='248' width='49' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='602' y='260' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>Parsed</text>
+<path d='M 920 267 L 975 267' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='919' y='248' width='56' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='947' y='260' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>Signals</text>
+<path d='M 1250 267 L 1305 267' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='1256' y='248' width='43' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1277' y='260' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>Intel</text>
+<path d='M 1422 355 L 1422 460' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='1372' y='388' width='100' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1422' y='400' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>Weighted Rules</text>
+<path d='M 1140 557 L 1050 557' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='1049' y='538' width='93' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1095' y='550' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>Score + Class</text>
+<path d='M 610 557 L 520 557' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='525' y='538' width='81' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='565' y='550' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>JSON Report</text>
+</svg>

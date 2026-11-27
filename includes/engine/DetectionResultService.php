@@ -152,10 +152,6 @@ class DetectionResultService
         $parsed = $det['parsed_result'] ?? [];
         $type = $det['detection_type'];
         $cat = match ($type) {
-            'upi' => 'upi_fraud',
-            'qr'  => (($parsed['qr_type'] ?? '') === 'upi_payment' ? 'upi_fraud' : 'phishing'),
-            'email_auto', 'email_manual' => ($parsed['category'] ?? 'phishing'),
-            'phone' => 'fake_helpline',
             'image' => 'upi_fraud',
             default => 'phishing',
         };
@@ -174,9 +170,6 @@ class DetectionResultService
 
         $suspectLines = ["Scan Reference: {$det['scan_ref']}", "Module: {$type}", "Submitted Input: {$det['input_summary']}"];
         if (!empty($parsed['normalized_url']))    $suspectLines[] = "URL: {$parsed['normalized_url']}";
-        if (!empty($parsed['normalized_upi']))    $suspectLines[] = "UPI VPA: {$parsed['normalized_upi']}";
-        if (!empty($parsed['normalized_number'])) $suspectLines[] = "Phone: {$parsed['normalized_number']}";
-        if (!empty($parsed['sender_email']))      $suspectLines[] = "Sender Email: {$parsed['sender_email']}";
         if (!empty($parsed['extracted_payment_fields']['utr_ids'])) {
             $suspectLines[] = "UTR(s): " . implode(', ', $parsed['extracted_payment_fields']['utr_ids']);
         }

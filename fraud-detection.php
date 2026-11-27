@@ -32,11 +32,11 @@ $indStats = $pdo->query("
             <div class="d-flex align-items-center gap-2 mb-1">
                 <span class="live-beacon"></span>
                 <span class="small fw-bold text-uppercase" style="color: #6EE7B7; letter-spacing: 0.06em;">Central Fraud Risk Analysis Engine</span>
-                <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25">Multi-Vector Inspection</span>
+                <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25">Link &amp; Evidence Inspection</span>
             </div>
             <h1 class="h3 fw-bold mb-1">Fraud Detection Centre</h1>
             <p class="small mb-0">
-                Investigate suspicious emails, QR codes, website URLs, Indian phone numbers, UPI IDs, and payment screenshots before financial loss occurs.
+                Investigate suspicious website URLs and payment screenshots before financial loss occurs.
             </p>
         </div>
         <div class="d-flex gap-2 flex-wrap position-relative" style="z-index: 2;">
@@ -91,41 +91,7 @@ $indStats = $pdo->query("
 
     <!-- Detection Modules Grid -->
     <div class="row g-4 mb-4">
-        <!-- Module 1 & 2: Gmail + Manual Email -->
-        <div class="col-md-6 col-lg-4">
-            <div class="scam-guide-card">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div class="scam-guide-icon danger mb-0"><i class="bi bi-envelope-exclamation-fill"></i></div>
-                    <span class="badge badge-status-investigating">OAuth 2.0 + EML</span>
-                </div>
-                <h5 class="fw-bold mt-3 mb-2" style="color: var(--fg-navy-primary);">Gmail &amp; Email Scam Detection</h5>
-                <p class="text-secondary small flex-grow-1">
-                    Connect Gmail securely via Google OAuth 2.0 (read-only), filter or select emails, configure Pub/Sub/polling monitoring, or upload raw <code>.eml</code> files to inspect SPF/DKIM/DMARC, attachments, and embedded links.
-                </p>
-                <a href="email-guard.php" class="btn-fg-primary btn-sm w-100 mt-2">
-                    <i class="bi bi-arrow-right-circle me-1"></i>Open Email Guard
-                </a>
-            </div>
-        </div>
-
-        <!-- Module 3: QR Code -->
-        <div class="col-md-6 col-lg-4">
-            <div class="scam-guide-card">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div class="scam-guide-icon info mb-0"><i class="bi bi-qr-code-scan"></i></div>
-                    <span class="badge badge-status-neutral">Camera + Upload</span>
-                </div>
-                <h5 class="fw-bold mt-3 mb-2" style="color: var(--fg-navy-primary);">QR Code Fraud Detection</h5>
-                <p class="text-secondary small flex-grow-1">
-                    Decode QR images or scan via webcam before paying. Automatically extracts UPI payment URIs, website links, or hidden redirects and validates them without opening any destination.
-                </p>
-                <a href="qr-scanner.php" class="btn-fg-navy btn-sm w-100 mt-2">
-                    <i class="bi bi-arrow-right-circle me-1"></i>Open QR Scanner
-                </a>
-            </div>
-        </div>
-
-        <!-- Module 4: URL Inspector -->
+        <!-- Module 1: URL Inspector -->
         <div class="col-md-6 col-lg-4">
             <div class="scam-guide-card">
                 <div class="d-flex justify-content-between align-items-start mb-2">
@@ -136,30 +102,13 @@ $indStats = $pdo->query("
                 <p class="text-secondary small flex-grow-1">
                     Detect lookalike Indian bank domains, URL shorteners, raw IP links, unsafe ports, redirect chains (with SSRF protection), and optional VirusTotal / Google Safe Browsing reputation checks.
                 </p>
-                <a href="url-checker.php" class="btn-fg-navy btn-sm w-100 mt-2">
+                <a href="url-checker.php" class="btn-fg-primary btn-sm w-100 mt-2">
                     <i class="bi bi-arrow-right-circle me-1"></i>Open URL Inspector
                 </a>
             </div>
         </div>
 
-        <!-- Module 5 & 6: Phone & UPI -->
-        <div class="col-md-6 col-lg-4">
-            <div class="scam-guide-card">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div class="scam-guide-icon danger mb-0"><i class="bi bi-telephone-x-fill"></i></div>
-                    <span class="badge badge-status-new">+91 &amp; UPI VPA</span>
-                </div>
-                <h5 class="fw-bold mt-3 mb-2" style="color: var(--fg-navy-primary);">Phone Number &amp; UPI ID Checker</h5>
-                <p class="text-secondary small flex-grow-1">
-                    Normalize Indian (+91) &amp; international numbers and UPI VPAs, inspect verified vs pending community complaints in FraudGuard's threat database, and report suspicious identifiers.
-                </p>
-                <a href="phone-upi-checker.php" class="btn-fg-navy btn-sm w-100 mt-2">
-                    <i class="bi bi-arrow-right-circle me-1"></i>Check Phone / UPI
-                </a>
-            </div>
-        </div>
-
-        <!-- Module 7: Image & Screenshot OCR -->
+        <!-- Module 2: Image & Screenshot OCR -->
         <div class="col-md-6 col-lg-4">
             <div class="scam-guide-card">
                 <div class="d-flex justify-content-between align-items-start mb-2">
@@ -168,7 +117,7 @@ $indStats = $pdo->query("
                 </div>
                 <h5 class="fw-bold mt-3 mb-2" style="color: var(--fg-navy-primary);">Payment Screenshot &amp; Image Analyzer</h5>
                 <p class="text-secondary small flex-grow-1">
-                    Upload UPI/bank screenshots or scam ads for OCR extraction of UTR numbers, UPI IDs, and amounts, consistency checks, EXIF/software tampering detection, and indicator cross-referencing.
+                    Upload UPI/bank screenshots or scam ads for OCR extraction of UTR numbers and amounts, consistency checks, EXIF/software tampering detection, and indicator cross-referencing.
                 </p>
                 <a href="image-analyzer.php" class="btn-fg-navy btn-sm w-100 mt-2">
                     <i class="bi bi-arrow-right-circle me-1"></i>Analyze Screenshot
@@ -176,7 +125,7 @@ $indStats = $pdo->query("
             </div>
         </div>
 
-        <!-- Module 9 & 10: History + Admin Threat Intel -->
+        <!-- Module 3: History + Admin Threat Intel -->
         <div class="col-md-6 col-lg-4">
             <div class="scam-guide-card">
                 <div class="d-flex justify-content-between align-items-start mb-2">

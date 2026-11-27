@@ -446,43 +446,6 @@ const App = {
                 score = 80;
                 reasons.push("Unregistered trading scheme indicators. High promise of guaranteed profits violates SEBI regulatory guidelines.");
             }
-
-        } else if (type === 'upi') {
-            // Check UPI ID or QR pattern
-            if (val.includes('scan to receive') || val.includes('receive money') || val.includes('enter pin to receive') || val.includes('cashback')) {
-                riskLevel = 'danger';
-                score = 96;
-                reasons.push("CRITICAL RULE: You NEVER need to enter your UPI PIN or scan a QR code to RECEIVE money. UPI PIN is only entered to SEND money.");
-            }
-            // Suspicious handles
-            if (val.includes('refund') || val.includes('helpline') || val.includes('customer-care') || val.includes('kyc-verify')) {
-                riskLevel = 'suspicious';
-                score = 75;
-                reasons.push("VPA handle contains deceptive keywords commonly used by imposters spoofing merchant support desks.");
-            }
-            // Check valid VPA syntax
-            if (val.includes('@') && !val.includes(' ')) {
-                if (reasons.length === 0) {
-                    reasons.push("UPI VPA structure is formally valid. Always verify beneficiary name on your banking app before authorizing any funds.");
-                }
-            }
-
-        } else if (type === 'phone') {
-            const clean = val.replace(/[^0-9]/g, '');
-            // Common scam prefixes or virtual numbers
-            if (clean.startsWith('917') || clean.startsWith('918') || clean.startsWith('919') || clean.length === 10) {
-                if (val.includes('customer care') || val.includes('helpline') || val.includes('support')) {
-                    riskLevel = 'suspicious';
-                    score = 70;
-                    reasons.push("Customer care numbers displayed on search engine summaries are frequently spoofed by fraudsters. Only use phone numbers printed on your physical ATM card or official bank website.");
-                } else {
-                    reasons.push("Mobile number format valid. If this caller asks for OTP, UPI PIN, or bank passwords, terminate the call immediately.");
-                }
-            } else if (clean.startsWith('1800') || clean.startsWith('1930')) {
-                riskLevel = 'safe';
-                score = 10;
-                reasons.push("Toll-free or official emergency helpline format.");
-            }
         }
 
         if (reasons.length === 0) {

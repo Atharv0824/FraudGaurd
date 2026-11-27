@@ -205,11 +205,6 @@ const DETECTION_RISK_THRESHOLDS = [
 ];
 
 const DETECTION_TYPES = [
-    'email_auto'   => ['label' => 'Gmail Auto Scan', 'icon' => 'bi-google'],
-    'email_manual' => ['label' => 'Manual Email / EML', 'icon' => 'bi-envelope-exclamation'],
-    'qr'           => ['label' => 'QR Code Scan', 'icon' => 'bi-qr-code-scan'],
-    'url'          => ['label' => 'URL Investigation', 'icon' => 'bi-link-45deg'],
-    'phone'        => ['label' => 'Phone Number Check', 'icon' => 'bi-telephone'],
-    'upi'          => ['label' => 'UPI ID Check', 'icon' => 'bi-wallet2'],
-    'image'        => ['label' => 'Payment Screenshot / Image', 'icon' => 'bi-image'],
+    'url'   => ['label' => 'URL Investigation', 'icon' => 'bi-link-45deg'],
+    'image' => ['label' => 'Payment Screenshot / Image', 'icon' => 'bi-image'],
 ];

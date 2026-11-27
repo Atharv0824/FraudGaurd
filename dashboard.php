@@ -460,19 +460,7 @@ include __DIR__ . '/includes/header.php';
                                     <input type="password" id="set-fast2sms-key" class="form-control form-control-fg form-control-sm" autocomplete="new-password" data-lpignore="true" placeholder="Leave blank to keep existing">
                                 </div>
 
-                                <div class="col-12 pt-2 border-top"><h6 class="fw-bold text-uppercase small text-secondary mb-0">Threat Intel &amp; OAuth Integrations</h6></div>
-                                <div class="col-md-4">
-                                    <label class="form-label-fg">Google OAuth Client ID</label>
-                                    <input type="text" id="set-google-id" class="form-control form-control-fg form-control-sm font-monospace" autocomplete="off" data-lpignore="true" placeholder="123456789-xxxx.apps.googleusercontent.com">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label-fg">Google Client Secret <span id="flag-google-sec" class="badge bg-light text-secondary border ms-1"></span></label>
-                                    <input type="password" id="set-google-secret" class="form-control form-control-fg form-control-sm" autocomplete="new-password" data-lpignore="true" placeholder="Leave blank to keep existing">
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label-fg">Gemini API Key <span id="flag-gemini" class="badge bg-light text-secondary border ms-1"></span></label>
-                                    <input type="password" id="set-gemini-key" class="form-control form-control-fg form-control-sm" autocomplete="new-password" data-lpignore="true" placeholder="Leave blank to keep existing">
-                                </div>
+                                <div class="col-12 pt-2 border-top"><h6 class="fw-bold text-uppercase small text-secondary mb-0">URL Threat Intelligence APIs</h6></div>
                                 <div class="col-md-6">
                                     <label class="form-label-fg">VirusTotal API Key <span id="flag-vt" class="badge bg-light text-secondary border ms-1"></span></label>
                                     <input type="password" id="set-vt-key" class="form-control form-control-fg form-control-sm" autocomplete="new-password" data-lpignore="true" placeholder="Leave blank to keep existing">

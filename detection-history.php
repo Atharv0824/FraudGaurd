@@ -35,7 +35,7 @@ $initScan = trim((string)($_GET['scan_ref'] ?? ''));
                 <div class="col-md-4">
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-white border"><i class="bi bi-search text-secondary"></i></span>
-                        <input type="text" id="dh-search" class="form-control form-control-fg form-control-sm" placeholder="Search scan ref, domain, UPI, phone...">
+                        <input type="text" id="dh-search" class="form-control form-control-fg form-control-sm" placeholder="Search scan ref, domain, URL, image...">
                     </div>
                 </div>
                 <div class="col-sm-6 col-md-3">

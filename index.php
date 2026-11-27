@@ -16,10 +16,7 @@ if (!empty($_GET['from_detection'])) {
     if ($detRow) {
         $dType = (string)$detRow['detection_type'];
         $catGuess = match ($dType) {
-            'upi'   => 'upi_fraud',
-            'phone' => 'fake_helpline',
             'image' => 'upi_fraud',
-            'qr'    => str_contains(strtolower((string)$detRow['input_summary']), 'upi') ? 'upi_fraud' : 'phishing',
             default => 'phishing',
         };
         $sevGuess = match ((string)$detRow['risk_level']) {
@@ -83,8 +80,8 @@ if (!empty($_GET['from_detection'])) {
                     </div>
                     <span>&bull;</span>
                     <div class="d-flex align-items-center gap-1">
-                        <i class="bi bi-google text-info"></i>
-                        <span>Live Mailbox Guard</span>
+                        <i class="bi bi-link-45deg text-info"></i>
+                        <span>SSRF-Safe URL Inspector</span>
                     </div>
                 </div>
                 <a href="#check-fraud" class="fg-scroll-indicator fg-hero-stagger">
@@ -149,33 +146,52 @@ if (!empty($_GET['from_detection'])) {
                     <!-- Tab Switcher -->
                     <ul class="nav nav-tabs verifier-nav-tabs" id="verifierTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-msg-btn" data-bs-toggle="tab" data-bs-target="#tab-msg" type="button" role="tab">
+                            <button class="nav-link active" id="tab-url-btn" data-bs-toggle="tab" data-bs-target="#tab-url" type="button" role="tab">
+                                <i class="bi bi-link-45deg me-1 text-warning"></i>Check Website URL / Link
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-msg-btn" data-bs-toggle="tab" data-bs-target="#tab-msg" type="button" role="tab">
                                 <i class="bi bi-chat-left-text me-1 text-primary"></i>Check SMS / Message Text
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-upi-btn" data-bs-toggle="tab" data-bs-target="#tab-upi" type="button" role="tab">
-                                <i class="bi bi-qr-code-scan me-1 text-primary"></i>Check UPI ID / Payment Link
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-phone-btn" data-bs-toggle="tab" data-bs-target="#tab-phone" type="button" role="tab">
-                                <i class="bi bi-telephone me-1 text-primary"></i>Check Phone / Helpline
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-email-btn" data-bs-toggle="tab" data-bs-target="#tab-email" type="button" role="tab">
-                                <i class="bi bi-envelope-exclamation me-1 text-danger"></i>Check Fraud Email (Auto)
                             </button>
                         </li>
                     </ul>
 
                     <div class="p-3 p-md-5">
                         <div class="tab-content" id="verifierTabContent">
-                            <!-- Tab 1: Check Message / SMS -->
-                            <div class="tab-pane fade show active" id="tab-msg" role="tabpanel">
+                            <!-- Tab 1: Check Website URL / Link -->
+                            <div class="tab-pane fade show active" id="tab-url" role="tabpanel">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                                    <div>
+                                        <h5 class="fw-bold mb-1" style="color: var(--fg-navy-primary);">Inspect Suspicious Website URL</h5>
+                                        <p class="text-secondary small mb-0">Check lookalike bank links, URL shorteners, redirects, and threat reputation without opening the page.</p>
+                                    </div>
+                                    <a href="url-checker.php" class="btn btn-sm btn-outline-primary fw-semibold">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i>Full URL Inspector
+                                    </a>
+                                </div>
+
+                                <div class="my-3">
+                                    <input type="text" id="verify-url-input" class="form-control form-control-fg font-monospace"
+                                           placeholder="https://sbi-kyc-update-secure.xyz/login">
+                                </div>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <div class="d-flex gap-2 flex-wrap small">
+                                        <span class="text-secondary">Try sample:</span>
+                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setHomeUrlSample('https://sbi-kyc-update-secure.xyz/login')">Fake SBI KYC</button>
+                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setHomeUrlSample('https://bit.ly/3xyzDemo')">URL Shortener</button>
+                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setHomeUrlSample('https://www.rbi.org.in')">Official RBI</button>
+                                    </div>
+                                    <button type="button" id="btn-home-url-check" class="btn-fg-primary" onclick="runHomeUrlCheck()">
+                                        <i class="bi bi-shield-check"></i>Investigate URL
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tab 2: Check Message / SMS -->
+                            <div class="tab-pane fade" id="tab-msg" role="tabpanel">
                                 <h5 class="fw-bold mb-1" style="color: var(--fg-navy-primary);">Analyze Suspicious Message or Alert</h5>
-                                <p class="text-secondary small mb-3">Paste the text of an SMS, WhatsApp forward, or email you received to test against known Indian scam patterns.</p>
+                                <p class="text-secondary small mb-3">Paste the text of an SMS or WhatsApp forward you received to test against known Indian scam patterns.</p>
                                 
                                 <div class="mb-3">
                                     <textarea id="verify-msg-input" class="form-control form-control-fg" rows="3" 
@@ -190,86 +206,6 @@ if (!empty($_GET['from_detection'])) {
                                     </div>
                                     <button type="button" class="btn-fg-primary" onclick="runVerification('message')">
                                         <i class="bi bi-shield-check"></i>Verify Message
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Tab 2: Check UPI ID / Payment Link -->
-                            <div class="tab-pane fade" id="tab-upi" role="tabpanel">
-                                <h5 class="fw-bold mb-1" style="color: var(--fg-navy-primary);">Verify UPI VPA or Payment Request</h5>
-                                <p class="text-secondary small mb-3">Enter the Virtual Payment Address (e.g. <code>username@okhdfcbank</code>) or QR payment description you were asked to authorize.</p>
-                                
-                                <div class="mb-3">
-                                    <input type="text" id="verify-upi-input" class="form-control form-control-fg" 
-                                           placeholder="e.g. merchant-refund-desk@paytm or 'Scan QR code to receive ₹35,000 refund'">
-                                </div>
-                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                    <div class="d-flex gap-2 flex-wrap small">
-                                        <span class="text-secondary">Try sample:</span>
-                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setVerifierSample('upi', 'Scan this QR code and enter your UPI PIN to receive ₹25,000 cashback')">Scan QR to Receive</button>
-                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setVerifierSample('upi', 'customer-care-helpline@ybl')">Fake Support VPA</button>
-                                    </div>
-                                    <button type="button" class="btn-fg-primary" onclick="runVerification('upi')">
-                                        <i class="bi bi-shield-check"></i>Verify UPI / QR
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Tab 3: Check Phone / Helpline -->
-                            <div class="tab-pane fade" id="tab-phone" role="tabpanel">
-                                <h5 class="fw-bold mb-1" style="color: var(--fg-navy-primary);">Verify Support Number or Caller ID</h5>
-                                <p class="text-secondary small mb-3">Check unknown caller numbers claiming to represent banks, courier services, or government departments.</p>
-                                
-                                <div class="mb-3">
-                                    <input type="text" id="verify-phone-input" class="form-control form-control-fg" 
-                                           placeholder="e.g. +91 98201 44823 or 'HDFC Customer Care Helpline'">
-                                </div>
-                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                    <div class="d-flex gap-2 flex-wrap small">
-                                        <span class="text-secondary">Try sample:</span>
-                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setVerifierSample('phone', 'Google search result for Airline Refund Helpline +91 7990188210')">Google Search Helpline</button>
-                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="setVerifierSample('phone', '1930')">Official Helpline 1930</button>
-                                    </div>
-                                    <button type="button" class="btn-fg-primary" onclick="runVerification('phone')">
-                                        <i class="bi bi-shield-check"></i>Verify Phone Number
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Tab 4: Auto Email Fraud Detector -->
-                            <div class="tab-pane fade" id="tab-email" role="tabpanel">
-                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-                                    <div>
-                                        <h5 class="fw-bold mb-1" style="color: var(--fg-navy-primary);">Auto Email Fraud &amp; Phishing Detector</h5>
-                                        <p class="text-secondary small mb-0">Paste sender, subject, or email content — automatically detects fake bank/govt emails, spoofed domains, and phishing links.</p>
-                                    </div>
-                                    <a href="email-guard.php" class="btn btn-sm btn-outline-danger fw-semibold">
-                                        <i class="bi bi-broadcast me-1"></i>Open Live Auto-Inbox Monitor
-                                    </a>
-                                </div>
-
-                                <div class="row g-2 mb-2 mt-2">
-                                    <div class="col-md-6">
-                                        <input type="text" id="home-email-sender" class="form-control form-control-fg"
-                                               placeholder="Sender Email (e.g. sbi.kyc.alert@gmail.com)">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <input type="text" id="home-email-subject" class="form-control form-control-fg"
-                                               placeholder="Subject (e.g. URGENT: Account Blocked Tonight)">
-                                    </div>
-                                </div>
-                                <div class="mb-3">
-                                    <textarea id="home-email-body" class="form-control form-control-fg" rows="3"
-                                              placeholder="Paste email body or raw .eml headers — auto-scans automatically as you paste..."></textarea>
-                                </div>
-                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                    <div class="d-flex gap-2 flex-wrap small">
-                                        <span class="text-secondary">Try sample:</span>
-                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="fillHomeEmailSample('sbi.kyc.alert89@gmail.com', 'URGENT: SBI Account Blocked Tonight (KYC Expired)', 'Your SBI PAN KYC has expired. Click https://sbi-kyc-secure.xyz/login and enter OTP within 24 hours to avoid freeze.')">Fake SBI KYC Email</button>
-                                        <button type="button" class="btn btn-sm btn-light border py-0 px-2 small" onclick="fillHomeEmailSample('officer.sharma@cbi-inquiry-desk.top', 'Digital Arrest Warrant Issued', 'CBI & Mumbai Customs seized a parcel under your Aadhaar. Join Skype immediately and transfer ₹4,50,000 to RBI Escrow account.')">Fake Digital Arrest Email</button>
-                                    </div>
-                                    <button type="button" class="btn-fg-primary" onclick="runHomeEmailCheck()">
-                                        <i class="bi bi-shield-check"></i>Scan Fraud Email
                                     </button>
                                 </div>
                             </div>
@@ -736,51 +672,44 @@ if (!empty($_GET['from_detection'])) {
 </section>
 
 <script src="assets/js/report.js"></script>
-<script src="assets/js/email-guard.js"></script>
 
 <!-- Interactive Verifier Client Script -->
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-    if (typeof EmailGuard !== 'undefined') {
-        EmailGuard.bindAutoScan(
-            {
-                senderEmail: 'home-email-sender',
-                subject: 'home-email-subject',
-                body: 'home-email-body',
-                rawEml: 'home-email-body'
-            },
-            'verifier-result'
-        );
-    }
-});
-
-async function fillHomeEmailSample(sender, subject, body) {
-    document.getElementById('home-email-sender').value = sender;
-    document.getElementById('home-email-subject').value = subject;
-    document.getElementById('home-email-body').value = body;
-    await runHomeEmailCheck();
+async function setHomeUrlSample(url) {
+    document.getElementById('verify-url-input').value = url;
+    await runHomeUrlCheck();
 }
 
-async function runHomeEmailCheck() {
-    const sender = document.getElementById('home-email-sender')?.value.trim() || '';
-    const subject = document.getElementById('home-email-subject')?.value.trim() || '';
-    const body = document.getElementById('home-email-body')?.value.trim() || '';
-    if (!sender && !subject && !body) {
-        alert('Please enter email sender, subject, or body to scan.');
+async function runHomeUrlCheck() {
+    const url = document.getElementById('verify-url-input')?.value.trim() || '';
+    if (!url) {
+        alert('Please enter a URL to inspect.');
         return;
     }
-    const data = await EmailGuard.analyze({
-        sender_email: sender,
-        subject: subject,
-        body: body,
-        raw_eml: body.includes('From:') ? body : '',
-        auto_report: 0
-    });
-    if (data.success) {
-        EmailGuard.renderVerdictBox('verifier-result', data);
-        document.getElementById('verifier-result')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } else {
-        alert(data.error || 'Email scan failed.');
+    const btn = document.getElementById('btn-home-url-check');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Inspecting...';
+    }
+    try {
+        const res = await App.postJson('api/detect_url.php', {
+            url,
+            inspect_redirects: '1',
+            check_external: '1'
+        });
+        if (res && res.success) {
+            App.renderDetectionReport('verifier-result', res.data);
+            document.getElementById('verifier-result')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+            alert((res && res.error) ? res.error : 'URL check failed.');
+        }
+    } catch (err) {
+        alert('Failed to inspect URL. Please try again.');
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-shield-check"></i>Investigate URL';
+        }
     }
 }
 
@@ -788,20 +717,12 @@ function setVerifierSample(type, text) {
     if (type === 'msg') {
         document.getElementById('verify-msg-input').value = text;
         runVerification('message');
-    } else if (type === 'upi') {
-        document.getElementById('verify-upi-input').value = text;
-        runVerification('upi');
-    } else if (type === 'phone') {
-        document.getElementById('verify-phone-input').value = text;
-        runVerification('phone');
     }
 }
 
 function runVerification(type) {
     let inputVal = '';
     if (type === 'message') inputVal = document.getElementById('verify-msg-input')?.value;
-    else if (type === 'upi') inputVal = document.getElementById('verify-upi-input')?.value;
-    else if (type === 'phone') inputVal = document.getElementById('verify-phone-input')?.value;
 
     const res = App.verifyIndicator(type, inputVal);
     const box = document.getElementById('verifier-result');

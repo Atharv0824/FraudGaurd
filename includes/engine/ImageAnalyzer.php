@@ -16,8 +16,6 @@ class ImageAnalyzer
 {
     private PDO $pdo;
     private ThreatIntelligenceService $intel;
-    private UPIAnalyzer $upiAnalyzer;
-    private PhoneAnalyzer $phoneAnalyzer;
     private RiskScoringService $scorer;
 
     private const MAX_FILE_BYTES = 5242880; // 5 MB
@@ -35,14 +33,10 @@ class ImageAnalyzer
     public function __construct(
         PDO $pdo,
         ThreatIntelligenceService $intel,
-        UPIAnalyzer $upiAnalyzer,
-        PhoneAnalyzer $phoneAnalyzer,
         RiskScoringService $scorer
     ) {
         $this->pdo = $pdo;
         $this->intel = $intel;
-        $this->upiAnalyzer = $upiAnalyzer;
-        $this->phoneAnalyzer = $phoneAnalyzer;
         $this->scorer = $scorer;
     }
 
@@ -239,24 +233,27 @@ class ImageAnalyzer
             }
         }
 
-        // 5. Cross-check OCR-extracted UPI IDs & Phone Numbers against FraudGuard Database
+        // 5. Cross-check OCR-extracted identifiers against FraudGuard Threat Intelligence DB
         $matchedUpiReports = [];
         foreach ($parsedFields['upi_ids'] as $vpa) {
-            $uRes = $this->upiAnalyzer->analyze($vpa);
+            $normVpa = ThreatIntelligenceService::normalizeIndicator('upi', $vpa);
+            $lookup = $this->intel->lookupIndicator('upi', $normVpa);
+            $mentions = $this->intel->searchIncidentMentions($normVpa);
             $matchedUpiReports[] = [
                 'upi_id'     => $vpa,
-                'risk_score' => $uRes['risk_score'],
-                'risk_level' => $uRes['risk_level'],
-                'db_status'  => $uRes['database_status'] ?? 'no_reports',
+                'risk_score' => $lookup['found'] ? ($lookup['verification_status'] === 'verified' ? 85 : 55) : (!empty($mentions) ? 60 : 0),
+                'risk_level' => $lookup['found'] ? ($lookup['verification_status'] === 'verified' ? 'Critical' : 'Medium') : (!empty($mentions) ? 'High' : 'Unverified'),
+                'db_status'  => $lookup['status_label'],
             ];
-            if ($uRes['risk_score'] >= 40) {
+            if ($lookup['found'] || !empty($mentions)) {
+                $wt = ($lookup['found'] && $lookup['verification_status'] === 'verified') ? 55 : 40;
                 $evidence[] = RiskScoringService::evidence(
                     'img_upi_flagged_' . md5($vpa),
                     'upi_fraud',
-                    $uRes['risk_score'] >= 70 ? 'Critical' : 'High',
-                    "Extracted UPI ID Flagged ({$vpa})",
-                    $uRes['summary'],
-                    min(55, (int)round($uRes['risk_score'] * 0.65)),
+                    $wt >= 50 ? 'Critical' : 'High',
+                    "Extracted Identifier Flagged ({$vpa})",
+                    "Identifier '{$vpa}' matches previously reported fraud records in FraudGuard threat database.",
+                    $wt,
                     'community_db',
                     $vpa
                 );
@@ -265,23 +262,26 @@ class ImageAnalyzer
 
         $matchedPhoneReports = [];
         foreach ($parsedFields['phone_numbers'] as $ph) {
-            $pRes = $this->phoneAnalyzer->analyze($ph);
+            $normPh = ThreatIntelligenceService::normalizeIndicator('phone', $ph);
+            $lookup = $this->intel->lookupIndicator('phone', $normPh);
+            $mentions = $this->intel->searchIncidentMentions($normPh);
             $matchedPhoneReports[] = [
-                'phone'      => $pRes['normalized_number'] ?: $ph,
-                'risk_score' => $pRes['risk_score'],
-                'risk_level' => $pRes['risk_level'],
-                'db_status'  => $pRes['database_status'] ?? 'no_reports',
+                'phone'      => $normPh ?: $ph,
+                'risk_score' => $lookup['found'] ? ($lookup['verification_status'] === 'verified' ? 85 : 55) : (!empty($mentions) ? 60 : 0),
+                'risk_level' => $lookup['found'] ? ($lookup['verification_status'] === 'verified' ? 'Critical' : 'Medium') : (!empty($mentions) ? 'High' : 'Unverified'),
+                'db_status'  => $lookup['status_label'],
             ];
-            if ($pRes['risk_score'] >= 40) {
+            if ($lookup['found'] || !empty($mentions)) {
+                $wt = ($lookup['found'] && $lookup['verification_status'] === 'verified') ? 50 : 35;
                 $evidence[] = RiskScoringService::evidence(
                     'img_phone_flagged_' . md5($ph),
                     'fraud_indicator',
-                    $pRes['risk_score'] >= 70 ? 'Critical' : 'High',
-                    "Extracted Phone Number Flagged ({$pRes['normalized_number']})",
-                    $pRes['summary'],
-                    min(50, (int)round($pRes['risk_score'] * 0.6)),
+                    $wt >= 50 ? 'Critical' : 'High',
+                    "Extracted Phone Number Flagged ({$normPh})",
+                    "Number '{$normPh}' matches previously reported fraud records in FraudGuard threat database.",
+                    $wt,
                     'community_db',
-                    $pRes['normalized_number'] ?: $ph
+                    $normPh ?: $ph
                 );
             }
         }

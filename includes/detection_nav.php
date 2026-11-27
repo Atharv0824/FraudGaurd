@@ -7,10 +7,7 @@ $userNav = currentUser();
 $isAdminNav = $userNav && (($userNav['role'] ?? '') === 'admin');
 $navItems = [
     ['file' => 'fraud-detection.php',   'icon' => 'bi-grid-1x2',            'label' => 'Detection Hub'],
-    ['file' => 'email-guard.php',       'icon' => 'bi-envelope-exclamation','label' => 'Gmail & Email'],
-    ['file' => 'qr-scanner.php',        'icon' => 'bi-qr-code-scan',        'label' => 'QR Scanner'],
     ['file' => 'url-checker.php',       'icon' => 'bi-link-45deg',          'label' => 'URL Inspector'],
-    ['file' => 'phone-upi-checker.php', 'icon' => 'bi-telephone-x',         'label' => 'Phone & UPI'],
     ['file' => 'image-analyzer.php',    'icon' => 'bi-image',               'label' => 'Screenshot OCR'],
     ['file' => 'detection-history.php', 'icon' => 'bi-clock-history',       'label' => 'History'],
 ];

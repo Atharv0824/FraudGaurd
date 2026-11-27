@@ -84,65 +84,6 @@ function ensureFraudDetectionSchema(PDO $pdo): void {
                 FOREIGN KEY (indicator_id) REFERENCES fraud_indicators(id) ON DELETE CASCADE
             );
 
-            CREATE TABLE IF NOT EXISTS email_connections (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NULL,
-                provider VARCHAR(32) NOT NULL DEFAULT 'gmail',
-                email_address VARCHAR(160) NOT NULL,
-                encrypted_access_token TEXT NOT NULL,
-                encrypted_refresh_token TEXT NULL,
-                token_expires_at INTEGER NOT NULL DEFAULT 0,
-                scopes TEXT NULL,
-                status VARCHAR(32) NOT NULL DEFAULT 'connected',
-                monitoring_mode VARCHAR(32) NOT NULL DEFAULT 'manual',
-                last_sync_at DATETIME NULL,
-                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );
-
-            CREATE TABLE IF NOT EXISTS email_scan_history (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NULL,
-                connection_id INTEGER NULL,
-                detection_id INTEGER NULL,
-                gmail_msg_id VARCHAR(128) NULL,
-                sender_name VARCHAR(160) NULL,
-                sender_email VARCHAR(190) NULL,
-                sender_domain VARCHAR(160) NULL,
-                reply_to VARCHAR(190) NULL,
-                subject VARCHAR(512) NULL,
-                received_at DATETIME NULL,
-                auth_spf VARCHAR(32) NULL,
-                auth_dkim VARCHAR(32) NULL,
-                auth_dmarc VARCHAR(32) NULL,
-                has_suspicious_attachments INTEGER NOT NULL DEFAULT 0,
-                attachment_names TEXT NULL,
-                risk_score INTEGER NOT NULL DEFAULT 0,
-                risk_level VARCHAR(32) NOT NULL DEFAULT 'Low',
-                verdict VARCHAR(32) NOT NULL DEFAULT 'SAFE',
-                extracted_urls_json TEXT NULL,
-                findings_json TEXT NULL,
-                incident_ref VARCHAR(32) NULL,
-                scanned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );
-
-            CREATE TABLE IF NOT EXISTS email_monitoring_state (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                connection_id INTEGER NOT NULL UNIQUE,
-                gmail_email VARCHAR(160) NOT NULL,
-                pubsub_topic VARCHAR(255) NULL,
-                watch_history_id VARCHAR(64) NULL,
-                watch_expiration INTEGER NULL,
-                last_history_id VARCHAR(64) NULL,
-                polling_interval_sec INTEGER NOT NULL DEFAULT 300,
-                is_active INTEGER NOT NULL DEFAULT 0,
-                last_poll_at DATETIME NULL,
-                last_error TEXT NULL,
-                retry_count INTEGER NOT NULL DEFAULT 0,
-                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (connection_id) REFERENCES email_connections(id) ON DELETE CASCADE
-            );
-
             CREATE TABLE IF NOT EXISTS notification_logs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id INTEGER NULL,
@@ -183,22 +124,6 @@ function ensureFraudDetectionSchema(PDO $pdo): void {
                 updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
-            CREATE TABLE IF NOT EXISTS gmail_oauth_tokens (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                gmail_address VARCHAR(160) NOT NULL,
-                access_token TEXT NOT NULL,
-                refresh_token TEXT NULL,
-                expires_at INTEGER NOT NULL DEFAULT 0,
-                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );
-
-            CREATE TABLE IF NOT EXISTS gmail_scanned_messages (
-                gmail_msg_id VARCHAR(128) PRIMARY KEY,
-                incident_ref VARCHAR(32) NULL,
-                verdict VARCHAR(32) NOT NULL,
-                scanned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-            );
-
             CREATE INDEX IF NOT EXISTS idx_dh_user ON detection_history(user_id);
             CREATE INDEX IF NOT EXISTS idx_dh_type ON detection_history(detection_type);
             CREATE INDEX IF NOT EXISTS idx_dh_risk ON detection_history(risk_level);
@@ -207,8 +132,6 @@ function ensureFraudDetectionSchema(PDO $pdo): void {
             CREATE INDEX IF NOT EXISTS idx_fi_norm ON fraud_indicators(indicator_type, normalized_value);
             CREATE INDEX IF NOT EXISTS idx_fi_status ON fraud_indicators(verification_status);
             CREATE INDEX IF NOT EXISTS idx_ir_ind ON indicator_reports(indicator_id);
-            CREATE INDEX IF NOT EXISTS idx_esh_msg ON email_scan_history(gmail_msg_id);
-            CREATE INDEX IF NOT EXISTS idx_esh_user ON email_scan_history(user_id);
             CREATE INDEX IF NOT EXISTS idx_aal_created ON admin_audit_logs(created_at);
 
             CREATE TABLE IF NOT EXISTS officers (
@@ -494,22 +417,6 @@ function seedInitialFraudIndicators(PDO $pdo): void {
             'last' => $twoDays,
             'reports' => [
                 ['cat' => 'job_scam', 'desc' => 'Used by Telegram handler @Priya_HR_GlobalMedia to collect task deposits.', 'ev' => 'Ref: FRD-2026-M77P91', 'status' => 'verified'],
-            ]
-        ],
-        [
-            'type' => 'email_domain',
-            'val' => 'cbi-inquiry-desk.top',
-            'norm' => 'cbi-inquiry-desk.top',
-            'total' => 2,
-            'verified' => 2,
-            'pending' => 0,
-            'disputed' => 0,
-            'status' => 'verified',
-            'cat' => 'digital_arrest',
-            'notes' => 'Fake law enforcement impersonation domain sending fraudulent Digital Arrest summons.',
-            'last' => $yesterday,
-            'reports' => [
-                ['cat' => 'digital_arrest', 'desc' => 'Spoofs CBI Cyber Investigation Unit demanding escrow transfers.', 'ev' => 'Email header analysis', 'status' => 'verified'],
             ]
         ]
     ];

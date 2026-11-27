@@ -1,0 +1,234 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' width='1600' height='1000'>
+<defs>
+  <marker id='arrow-navy' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#1E3A5F'/>
+  </marker>
+  <marker id='arrow-blue' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#1D4ED8'/>
+  </marker>
+  <marker id='arrow-green' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#15803D'/>
+  </marker>
+  <marker id='arrow-red' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#B91C1C'/>
+  </marker>
+  <marker id='arrow-amber' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#B45309'/>
+  </marker>
+  <marker id='arrow-grey' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>
+    <path d='M 0 1 L 10 5 L 0 9 z' fill='#475569'/>
+  </marker>
+  <marker id='arrow-open' viewBox='0 0 12 12' refX='10' refY='6' markerWidth='8' markerHeight='8' orient='auto-start-reverse'>
+    <path d='M 2 2 L 10 6 L 2 10' fill='none' stroke='#1E3A5F' stroke-width='1.8'/>
+  </marker>
+</defs>
+<rect x='0' y='0' width='1600' height='1000' fill='#FFFFFF'/>
+<rect x='16' y='16' width='1568' height='968' rx='8' fill='#FFFFFF' stroke='#CBD5E1' stroke-width='1.5'/>
+<rect x='16' y='16' width='1568' height='72' rx='8' fill='#0F2744'/>
+<rect x='16' y='74' width='1568' height='14' fill='#0F2744'/>
+<text x='42' y='48' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='22' font-weight='700'>4. Database Design - Entity Relationship (ER) Diagram</text>
+<text x='42' y='72' fill='#BFDBFE' font-family='Segoe UI, Arial, sans-serif' font-size='13' font-weight='500'>Actual Normalized SQLite / MySQL Schema (fraud_sentinel.sqlite - 17 Tables)</text>
+<text x='1560' y='54' text-anchor='end' fill='#93C5FD' font-family='Segoe UI, Arial, sans-serif' font-size='12' font-weight='600'>FraudGuard URL Fraud Detection System</text>
+<line x1='32' y1='958' x2='1568' y2='958' stroke='#E2E8F0' stroke-width='1'/>
+<text x='36' y='974' fill='#64748B' font-family='Segoe UI, Arial, sans-serif' font-size='11'>FraudGuard BTech Project Documentation &#8226; Source-Verified Architecture (PHP / PDO SQLite / Vanilla JS / External Threat Intel)</text>
+<text x='1564' y='974' text-anchor='end' fill='#64748B' font-family='Segoe UI, Arial, sans-serif' font-size='11'>Scope: URL / Website Fraud Detection &amp; Case Management</text>
+<rect x='35' y='112' width='465' height='815' rx='10' fill='#F8FAFC' stroke='#94A3B8' stroke-width='1.5' stroke-dasharray='6,4'/>
+<rect x='47' y='101' width='295.6' height='22' rx='4' fill='#1E3A5F'/>
+<text x='58' y='116' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='11.5' font-weight='700'>Authentication, Roles &amp; System Audit</text>
+<rect x='55' y='145' width='210' height='114' rx='8' fill='#FFFFFF' stroke='#0F2744' stroke-width='1.8'/>
+<rect x='55' y='145' width='210' height='30' rx='8' fill='#0F2744'/>
+<rect x='55' y='163' width='210' height='12' fill='#0F2744'/>
+<text x='160' y='165' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>users</text>
+<text x='67' y='193' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='67' y='208' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   name, email, username</text>
+<text x='67' y='223' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   password, role</text>
+<text x='67' y='238' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   phone, location</text>
+<text x='67' y='253' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   account_status, created_at</text>
+<rect x='290' y='145' width='195' height='114' rx='8' fill='#FFFFFF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='290' y='145' width='195' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='290' y='163' width='195' height='12' fill='#1E3A5F'/>
+<text x='387' y='165' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>officers</text>
+<text x='302' y='193' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='302' y='208' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK user_id -&gt; users.id</text>
+<text x='302' y='223' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   officer_code, designation</text>
+<text x='302' y='238' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   department, service_area</text>
+<text x='302' y='253' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   availability, max_active_cases</text>
+<rect x='55' y='315' width='210' height='98' rx='8' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<rect x='55' y='315' width='210' height='30' rx='8' fill='#475569'/>
+<rect x='55' y='333' width='210' height='12' fill='#475569'/>
+<text x='160' y='335' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>user_sessions</text>
+<text x='67' y='363' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='67' y='378' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK user_id -&gt; users.id</text>
+<text x='67' y='393' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   action, ip_address</text>
+<text x='67' y='408' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   created_at</text>
+<rect x='290' y='315' width='195' height='98' rx='8' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<rect x='290' y='315' width='195' height='30' rx='8' fill='#475569'/>
+<rect x='290' y='333' width='195' height='12' fill='#475569'/>
+<text x='387' y='335' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>otp_codes</text>
+<text x='302' y='363' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='302' y='378' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   identifier_hash, channel</text>
+<text x='302' y='393' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   purpose, code_hash</text>
+<text x='302' y='408' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   attempts, expires_at</text>
+<rect x='55' y='455' width='210' height='98' rx='8' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<rect x='55' y='455' width='210' height='30' rx='8' fill='#475569'/>
+<rect x='55' y='473' width='210' height='12' fill='#475569'/>
+<text x='160' y='475' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>notifications</text>
+<text x='67' y='503' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='67' y='518' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK recipient_id -&gt; users.id</text>
+<text x='67' y='533' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   notification_type, title</text>
+<text x='67' y='548' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   related_request_id, is_read</text>
+<rect x='290' y='455' width='195' height='98' rx='8' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<rect x='290' y='455' width='195' height='30' rx='8' fill='#475569'/>
+<rect x='290' y='473' width='195' height='12' fill='#475569'/>
+<text x='387' y='475' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>notification_logs</text>
+<text x='302' y='503' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='302' y='518' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK user_id -&gt; users.id</text>
+<text x='302' y='533' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   channel, event_type</text>
+<text x='302' y='548' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   reference_id, status</text>
+<rect x='55' y='595' width='210' height='114' rx='8' fill='#FFFFFF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='55' y='595' width='210' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='55' y='613' width='210' height='12' fill='#1E3A5F'/>
+<text x='160' y='615' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>admin_audit_logs</text>
+<text x='67' y='643' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='67' y='658' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK admin_user_id -&gt; users.id</text>
+<text x='67' y='673' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   admin_name, action</text>
+<text x='67' y='688' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   target_type, target_id</text>
+<text x='67' y='703' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   old_value, new_value</text>
+<rect x='290' y='595' width='195' height='82' rx='8' fill='#FFFFFF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='290' y='595' width='195' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='290' y='613' width='195' height='12' fill='#1E3A5F'/>
+<text x='387' y='615' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>app_settings</text>
+<text x='302' y='643' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK setting_key (VARCHAR)</text>
+<text x='302' y='658' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   setting_value (Enc)</text>
+<text x='302' y='673' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   updated_at</text>
+<rect x='525' y='112' width='520' height='815' rx='10' fill='#EFF6FF' stroke='#1D4ED8' stroke-width='1.5' stroke-dasharray='6,4'/>
+<rect x='537' y='101' width='288' height='22' rx='4' fill='#1E3A5F'/>
+<text x='548' y='116' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='11.5' font-weight='700'>URL Detection &amp; Threat Intelligence</text>
+<rect x='550' y='145' width='235' height='162' rx='8' fill='#FFFFFF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='550' y='145' width='235' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='550' y='163' width='235' height='12' fill='#1D4ED8'/>
+<text x='667' y='165' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>detection_history</text>
+<text x='562' y='193' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='562' y='208' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>UK scan_ref (VARCHAR 32)</text>
+<text x='562' y='223' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK user_id -&gt; users.id</text>
+<text x='562' y='238' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   detection_type (url|image)</text>
+<text x='562' y='253' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   input_summary, input_hash</text>
+<text x='562' y='268' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   risk_score, risk_level</text>
+<text x='562' y='283' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   classification, external_status</text>
+<text x='562' y='298' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   linked_incident_ref, created_at</text>
+<rect x='810' y='145' width='215' height='114' rx='8' fill='#FFFFFF' stroke='#1D4ED8' stroke-width='1.8'/>
+<rect x='810' y='145' width='215' height='30' rx='8' fill='#1D4ED8'/>
+<rect x='810' y='163' width='215' height='12' fill='#1D4ED8'/>
+<text x='917' y='165' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>detection_evidence</text>
+<text x='822' y='193' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='822' y='208' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK detection_id -&gt; det_hist.id</text>
+<text x='822' y='223' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   category, severity</text>
+<text x='822' y='238' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   indicator, title, detail</text>
+<text x='822' y='253' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   weight, source, created_at</text>
+<rect x='550' y='405' width='235' height='130' rx='8' fill='#FFFFFF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='550' y='405' width='235' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='550' y='423' width='235' height='12' fill='#1E3A5F'/>
+<text x='667' y='425' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>fraud_indicators</text>
+<text x='562' y='453' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='562' y='468' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   indicator_type (url)</text>
+<text x='562' y='483' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   indicator_value, normalized_value</text>
+<text x='562' y='498' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   total_reports, verified_reports</text>
+<text x='562' y='513' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   verification_status</text>
+<text x='562' y='528' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK verified_by -&gt; users.id</text>
+<rect x='810' y='405' width='215' height='114' rx='8' fill='#FFFFFF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='810' y='405' width='215' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='810' y='423' width='215' height='12' fill='#1E3A5F'/>
+<text x='917' y='425' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>indicator_reports</text>
+<text x='822' y='453' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='822' y='468' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK indicator_id -&gt; fraud_ind.id</text>
+<text x='822' y='483' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK reporter_user_id -&gt; users.id</text>
+<text x='822' y='498' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK reviewed_by -&gt; users.id</text>
+<text x='822' y='513' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   category, description, status</text>
+<rect x='550' y='625' width='475' height='66' rx='8' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<rect x='550' y='625' width='475' height='30' rx='8' fill='#475569'/>
+<rect x='550' y='643' width='475' height='12' fill='#475569'/>
+<text x='787' y='645' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>api_reputation_cache</text>
+<text x='562' y='673' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK cache_key (VARCHAR 128) [provider + sha256(url)]</text>
+<text x='562' y='688' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   provider (virustotal | google_safe_browsing) | response_json | expires_at</text>
+<rect x='550' y='725' width='475' height='175' rx='8' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<rect x='550' y='725' width='475' height='30' rx='8' fill='#475569'/>
+<rect x='550' y='743' width='475' height='12' fill='#475569'/>
+<text x='787' y='745' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='14' font-weight='700'>ER Cardinality &amp; Relationship Legend</text>
+<text x='562' y='773' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>1 : 0..1  users -&gt; officers (Staff officer profile)</text>
+<text x='562' y='790' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>1 : N     users -&gt; detection_history, user_sessions, notifications</text>
+<text x='562' y='807' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>1 : N     detection_history -&gt; detection_evidence (CASCADE)</text>
+<text x='562' y='824' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>1 : N     fraud_indicators -&gt; indicator_reports (CASCADE)</text>
+<text x='562' y='841' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>M : N     incidents &lt;-&gt; officers (via request_assignments junction)</text>
+<text x='562' y='858' fill='#334155' font-family='Segoe UI, Arial, sans-serif' font-size='11.5'>1 : N     incidents -&gt; request_status_history, incident_timeline</text>
+<rect x='1070' y='112' width='495' height='815' rx='10' fill='#F8FAFC' stroke='#1E3A5F' stroke-width='1.5' stroke-dasharray='6,4'/>
+<rect x='1082' y='101' width='364' height='22' rx='4' fill='#1E3A5F'/>
+<text x='1093' y='116' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='11.5' font-weight='700'>Incident Intake &amp; Officer Assignment Workflow</text>
+<rect x='1095' y='145' width='235' height='146' rx='8' fill='#FFFFFF' stroke='#0F2744' stroke-width='1.8'/>
+<rect x='1095' y='145' width='235' height='30' rx='8' fill='#0F2744'/>
+<rect x='1095' y='163' width='235' height='12' fill='#0F2744'/>
+<text x='1212' y='165' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>incidents</text>
+<text x='1107' y='193' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='1107' y='208' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>UK reference_id (VARCHAR 32)</text>
+<text x='1107' y='223' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK citizen_id -&gt; users.id</text>
+<text x='1107' y='238' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK assigned_officer_id -&gt; officers.id</text>
+<text x='1107' y='253' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   title, category, severity, status</text>
+<text x='1107' y='268' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   amount_lost, suspect_details</text>
+<text x='1107' y='283' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   risk_score, due_at, version</text>
+<rect x='1350' y='145' width='195' height='98' rx='8' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<rect x='1350' y='145' width='195' height='30' rx='8' fill='#475569'/>
+<rect x='1350' y='163' width='195' height='12' fill='#475569'/>
+<text x='1447' y='165' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>incident_timeline</text>
+<text x='1362' y='193' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='1362' y='208' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK incident_id -&gt; incidents.id</text>
+<text x='1362' y='223' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   author, action_type</text>
+<text x='1362' y='238' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   note, created_at</text>
+<rect x='1095' y='405' width='450' height='98' rx='8' fill='#FFFFFF' stroke='#1E3A5F' stroke-width='1.8'/>
+<rect x='1095' y='405' width='450' height='30' rx='8' fill='#1E3A5F'/>
+<rect x='1095' y='423' width='450' height='12' fill='#1E3A5F'/>
+<text x='1320' y='425' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>request_assignments (M:N Junction)</text>
+<text x='1107' y='453' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='1107' y='468' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK request_id -&gt; incidents.id   |   FK citizen_id -&gt; users.id</text>
+<text x='1107' y='483' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK officer_id -&gt; officers.id    |   FK assigned_by -&gt; users.id</text>
+<text x='1107' y='498' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   assignment_status, is_active, assigned_at, completed_at</text>
+<rect x='1095' y='585' width='450' height='98' rx='8' fill='#FFFFFF' stroke='#475569' stroke-width='1.8'/>
+<rect x='1095' y='585' width='450' height='30' rx='8' fill='#475569'/>
+<rect x='1095' y='603' width='450' height='12' fill='#475569'/>
+<text x='1320' y='605' text-anchor='middle' fill='#FFFFFF' font-family='Segoe UI, Arial, sans-serif' font-size='12.5' font-weight='700'>request_status_history</text>
+<text x='1107' y='633' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>PK id (INTEGER)</text>
+<text x='1107' y='648' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>FK request_id -&gt; incidents.id   |   FK updated_by -&gt; users.id</text>
+<text x='1107' y='663' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   updated_by_name, updated_by_role, previous_status -&gt; new_status</text>
+<text x='1107' y='678' fill='#334155' font-family='Consolas, monospace' font-size='10.5'>   remarks, attachment_path, created_at</text>
+<path d='M 265 205 L 290 205' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='254' y='180' width='49' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='278' y='192' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>1:0..1</text>
+<path d='M 160 265 L 160 315' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='145' y='271' width='30' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='160' y='283' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>1:N</text>
+<path d='M 90 265 L 90 455' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='59' y='408' width='30' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='74' y='420' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>1:N</text>
+<path d='M 160 145 L 160 128 L 665 128 L 665 145' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='384' y='110' width='62' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='415' y='122' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>user 1:N</text>
+<path d='M 785 215 L 810 215' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='783' y='188' width='30' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='798' y='200' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>1:N</text>
+<path d='M 785 460 L 810 460' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='783' y='433' width='30' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='798' y='445' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>1:N</text>
+<path d='M 160 128 L 160 118 L 1210 118 L 1210 145' fill='none' stroke='#1E3A5F' stroke-width='1.8' stroke-dasharray='6,4' marker-end='url(#arrow-navy)'/>
+<rect x='840' y='100' width='81' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='880' y='112' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>citizen 1:N</text>
+<path d='M 1330 200 L 1350 200' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='1325' y='181' width='30' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1340' y='193' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>1:N</text>
+<path d='M 1210 325 L 1210 405' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='1195' y='346' width='30' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1210' y='358' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>1:N</text>
+<path d='M 1210 520 L 1210 585' fill='none' stroke='#1E3A5F' stroke-width='1.8' marker-end='url(#arrow-navy)'/>
+<rect x='1220' y='543' width='30' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='1235' y='555' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>1:N</text>
+<path d='M 387 265 L 387 295 L 512 295 L 512 575 L 1055 575 L 1055 455 L 1095 455' fill='none' stroke='#1E3A5F' stroke-width='1.8' stroke-dasharray='6,4' marker-end='url(#arrow-navy)'/>
+<rect x='740' y='556' width='81' height='16' rx='3' fill='#FFFFFF' fill-opacity='0.94'/>
+<text x='780' y='568' text-anchor='middle' fill='#1E3A5F' font-family='Segoe UI, Arial, sans-serif' font-size='11' font-weight='600'>officer 1:N</text>
+</svg>

@@ -35,11 +35,7 @@ try {
             $totals = $pdo->query("
                 SELECT
                     COUNT(*) as total_scans,
-                    SUM(CASE WHEN detection_type IN ('email_auto','email_manual') THEN 1 ELSE 0 END) as email_scans,
-                    SUM(CASE WHEN detection_type = 'qr' THEN 1 ELSE 0 END) as qr_scans,
                     SUM(CASE WHEN detection_type = 'url' THEN 1 ELSE 0 END) as url_scans,
-                    SUM(CASE WHEN detection_type = 'phone' THEN 1 ELSE 0 END) as phone_scans,
-                    SUM(CASE WHEN detection_type = 'upi' THEN 1 ELSE 0 END) as upi_scans,
                     SUM(CASE WHEN detection_type = 'image' THEN 1 ELSE 0 END) as image_scans,
                     SUM(CASE WHEN risk_level = 'Medium' THEN 1 ELSE 0 END) as suspicious_count,
                     SUM(CASE WHEN risk_level = 'High' THEN 1 ELSE 0 END) as high_risk_count,
@@ -125,11 +121,7 @@ try {
                 'success' => true,
                 'summary' => [
                     'total_scans'         => (int)($totals['total_scans'] ?? 0),
-                    'email_scans'         => (int)($totals['email_scans'] ?? 0),
-                    'qr_scans'            => (int)($totals['qr_scans'] ?? 0),
                     'url_scans'           => (int)($totals['url_scans'] ?? 0),
-                    'phone_scans'         => (int)($totals['phone_scans'] ?? 0),
-                    'upi_scans'           => (int)($totals['upi_scans'] ?? 0),
                     'image_scans'         => (int)($totals['image_scans'] ?? 0),
                     'suspicious_count'    => (int)($totals['suspicious_count'] ?? 0),
                     'high_risk_count'     => (int)($totals['high_risk_count'] ?? 0),
