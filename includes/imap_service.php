@@ -23,6 +23,7 @@ class SimpleImapClient {
     /** @var resource|null */
     private $sock = null;
     private int $tagNum = 0;
+    private int $existsCount = 0;
 
     public function connect(string $host, int $port, string $email, string $password): array {
         $ctx = stream_context_create([
@@ -58,12 +59,15 @@ class SimpleImapClient {
         if (!$loginRes['ok']) {
             $this->close();
             $isGmail = str_contains(strtolower($host), 'gmail');
-            $clean16 = preg_replace('/[\s\-\x{00A0}]+/u', '', $password);
-            $looksLikeAppPass = (bool)preg_match('/^[a-z]{16}$/i', (string)$clean16);
-            if ($isGmail && !$looksLikeAppPass) {
-                $hint = ' You appear to have entered a regular password — Google blocks regular Gmail passwords for inbox access. Open myaccount.google.com/apppasswords (enable 2-Step Verification first), create an App Password named "FraudGuard", and paste the 16-letter code here.';
+            $cleanLetters = preg_replace('/[\s\-\x{00A0}]+/u', '', $password);
+            $isLettersOnly = (bool)preg_match('/^[a-z]+$/i', (string)$cleanLetters);
+            $letterLen = strlen((string)$cleanLetters);
+            if ($isGmail && $isLettersOnly && $letterLen !== 16 && $letterLen >= 12 && $letterLen <= 20) {
+                $hint = " Your App Password has {$letterLen} letters, but Google App Passwords are ALWAYS 16 letters (4 groups of 4 like xxxx xxxx xxxx xxxx). Check if 1 letter was missed when copying or typing (for example at the end).";
+            } elseif ($isGmail && !($isLettersOnly && $letterLen === 16)) {
+                $hint = ' You appear to have entered a regular password — Google blocks regular Gmail passwords for inbox access. Open myaccount.google.com/apppasswords (enable 2-Step Verification first), create an App Password named "FraudGuard", and paste all 16 letters here.';
             } elseif ($isGmail) {
-                $hint = ' Gmail rejected this 16-letter App Password. Verify the Gmail address matches the account that generated it, revoke & recreate the App Password at myaccount.google.com/apppasswords, and ensure IMAP is enabled in Gmail Settings -> Forwarding and POP/IMAP.';
+                $hint = ' Gmail rejected this 16-letter App Password. Confirm it was generated for THIS exact Gmail address (' . $email . '), not a different Google account, or revoke and create a fresh App Password at myaccount.google.com/apppasswords.';
             } else {
                 $hint = ' Please check your email address, App Password, and whether IMAP access is enabled in your provider settings.';
             }
@@ -79,11 +83,39 @@ class SimpleImapClient {
             $this->close();
             return ['success' => false, 'error' => 'Connected, but could not open INBOX read-only.'];
         }
+        foreach ($examRes['lines'] as $exLine) {
+            if (preg_match('/^\*\s+(\d+)\s+EXISTS/i', $exLine, $em)) {
+                $this->existsCount = (int)$em[1];
+            }
+        }
 
         return ['success' => true];
     }
 
     public function listRecentIds(int $limit = 8, array $filters = []): array {
+        $limit = max(1, min(15, $limit));
+        $hasFilters = !empty($filters['unread'])
+            || !empty($filters['sender'])
+            || !empty($filters['date_from'])
+            || !empty($filters['date_to']);
+
+        // Fast path for unfiltered Gmail / large inboxes: fetch UIDs for only the latest N messages
+        if (!$hasFilters && $this->existsCount > 0) {
+            $startSeq = max(1, $this->existsCount - $limit + 1);
+            $seqRes = $this->command("FETCH {$startSeq}:{$this->existsCount} (UID)");
+            if ($seqRes['ok']) {
+                $uids = [];
+                foreach ($seqRes['lines'] as $line) {
+                    if (preg_match('/UID\s+(\d+)/i', $line, $um)) {
+                        $uids[] = $um[1];
+                    }
+                }
+                if (!empty($uids)) {
+                    return array_slice(array_reverse($uids), 0, $limit);
+                }
+            }
+        }
+
         $criteria = ['ALL'];
         if (!empty($filters['unread'])) {
             $criteria = ['UNSEEN'];
@@ -198,7 +230,11 @@ class SimpleImapClient {
         $ok = false;
         $statusText = '';
         while (!feof($this->sock)) {
-            $line = rtrim($this->readLine(), "\r\n");
+            $rawLine = @fgets($this->sock, 65536);
+            if ($rawLine === false) {
+                break;
+            }
+            $line = rtrim($rawLine, "\r\n");
             if ($line === '') {
                 continue;
             }

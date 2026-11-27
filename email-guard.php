@@ -101,12 +101,17 @@ include __DIR__ . '/includes/detection_nav.php';
                     </div>
                     <div class="col-md-4">
                         <label class="form-label small fw-semibold d-flex justify-content-between align-items-center flex-wrap gap-1">
-                            <span>Google App Password <span class="text-muted fw-normal">(16 letters)</span></span>
+                            <span>Google App Password <span id="imap-letter-counter" class="text-muted fw-normal">(16 letters)</span></span>
                             <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" class="text-primary fw-semibold" style="font-size:0.75rem;">
                                 <i class="bi bi-box-arrow-up-right me-1"></i>Get App Password
                             </a>
                         </label>
-                        <input type="password" id="imap-app-pass" class="form-control form-control-fg font-monospace" required autocomplete="new-password" placeholder="xxxx xxxx xxxx xxxx (NOT Gmail password)">
+                        <div class="input-group">
+                            <input type="password" id="imap-app-pass" class="form-control form-control-fg font-monospace" required autocomplete="new-password" placeholder="xxxx xxxx xxxx xxxx (16 letters)" oninput="EmailGuard.updateAppPassCounter()">
+                            <button type="button" class="btn btn-outline-secondary" onclick="EmailGuard.toggleAppPassVisibility(this)" title="Show / Hide App Password" aria-label="Show or hide App Password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label small fw-semibold">Mail Server <span class="text-muted fw-normal">(Optional)</span></label>

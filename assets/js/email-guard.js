@@ -218,6 +218,37 @@ const EmailGuard = {
         this.loadSavedEmailHistory();
     },
 
+    toggleAppPassVisibility(btn) {
+        const inp = document.getElementById('imap-app-pass');
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        if (btn) btn.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    },
+
+    updateAppPassCounter() {
+        const inp = document.getElementById('imap-app-pass');
+        const badge = document.getElementById('imap-letter-counter');
+        if (!inp || !badge) return;
+        const cleaned = (inp.value || '').replace(/[\s\-\u00A0]+/g, '');
+        if (!cleaned) {
+            badge.className = 'text-muted fw-normal';
+            badge.textContent = '(16 letters)';
+            return;
+        }
+        const lettersOnly = /^[a-z]+$/i.test(cleaned);
+        if (lettersOnly && cleaned.length === 16) {
+            badge.className = 'text-success fw-semibold';
+            badge.textContent = '(16/16 letters OK)';
+        } else if (lettersOnly) {
+            badge.className = 'text-danger fw-semibold';
+            badge.textContent = `(${cleaned.length}/16 letters — need 16)`;
+        } else {
+            badge.className = 'text-warning fw-semibold';
+            badge.textContent = '(Use 16-letter App Password)';
+        }
+    },
+
     async connectMailbox(e) {
         e.preventDefault();
         const email = document.getElementById('imap-email')?.value.trim() || '';
