@@ -46,11 +46,6 @@
                         </a>
                     </li>
                     <li>
-                        <a href="tel:1930" class="d-flex align-items-center gap-1">
-                            <i class="bi bi-telephone-fill me-1 text-warning small"></i>Helpline: 1930 (MHA / I4C)
-                        </a>
-                    </li>
-                    <li>
                         <a href="https://sachet.rbi.org.in" target="_blank" rel="noopener" class="d-flex align-items-center gap-1">
                             <i class="bi bi-bank me-1 small"></i>RBI Sachet Portal
                         </a>
@@ -74,7 +69,7 @@
                 <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 small" style="background-color: #0E1E2A !important;">
                     <div class="text-white fw-bold mb-1"><i class="bi bi-exclamation-octagon-fill text-danger me-1"></i>Financial Loss Emergency?</div>
                     <p class="small text-secondary mb-2" style="color: #8E9EA8 !important;">
-                        Dial <strong>1930</strong> immediately within the <em>Golden Hour</em> to initiate inter-bank freeze on victimized accounts.
+                        File your incident docket immediately within the <em>Golden Hour</em> to initiate rapid cyber cell triage and bank freeze action.
                     </p>
                     <a href="index.php#report-section" class="btn btn-sm btn-outline-warning w-100 fw-bold">
                         <i class="bi bi-file-earmark-text me-1"></i>Ingest Incident Docket

@@ -177,7 +177,7 @@ a:hover {
 }
 
 .navbar-brand-img {
-    height: clamp(44px, 3.6vw, 56px);
+    height: 54px;
     width: auto;
     display: block;
 }
@@ -1710,15 +1710,11 @@ body.fg-leaving main {
 
 @media (min-width: 1200px) and (max-width: 1399.98px) {
     .navbar-brand-img {
-        height: 32px;
+        height: 48px;
     }
     .nav-link-fg {
         padding: 0.4rem 0.5rem !important;
         font-size: 0.8rem;
-    }
-    .nav-helpline-pill {
-        font-size: 0.74rem;
-        padding: 0.28rem 0.55rem;
     }
 }
 

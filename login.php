@@ -144,8 +144,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="auth-stat-row">
                 <div>
-                    <div class="auth-stat-val">1930</div>
-                    <div class="auth-stat-lbl">National Helpline</div>
+                    <div class="auth-stat-val">7-Vector</div>
+                    <div class="auth-stat-lbl">Threat Engine</div>
                 </div>
                 <div>
                     <div class="auth-stat-val">RBAC</div>

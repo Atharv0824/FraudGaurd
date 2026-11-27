@@ -198,9 +198,6 @@ if (!empty($ref)) {
                                 <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary py-1 px-3">
                                     <i class="bi bi-box-arrow-up-right me-1"></i>National Cyber Crime Portal
                                 </a>
-                                <a href="tel:1930" class="btn btn-sm btn-outline-warning py-1 px-3 text-dark">
-                                    <i class="bi bi-telephone-fill me-1 text-warning"></i>Helpline 1930
-                                </a>
                             </div>
                         </div>
 

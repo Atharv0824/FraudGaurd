@@ -84,12 +84,7 @@ if (!empty($_GET['from_detection'])) {
                     <span>&bull;</span>
                     <div class="d-flex align-items-center gap-1">
                         <i class="bi bi-google text-info"></i>
-                        <span>OAuth 2.0 Gmail Guard</span>
-                    </div>
-                    <span>&bull;</span>
-                    <div class="d-flex align-items-center gap-1">
-                        <i class="bi bi-telephone-fill text-warning"></i>
-                        <span>Helpline: <strong>1930</strong></span>
+                        <span>Live Mailbox Guard</span>
                     </div>
                 </div>
                 <a href="#check-fraud" class="fg-scroll-indicator fg-hero-stagger">

@@ -65,6 +65,35 @@ function initUsersTable(): void {
             VALUES (?, ?, ?, ?, 'admin', 'M', 'National SOC Command', 'Mumbai HQ', 'active')
         ")->execute(['Mangesh Sir', 'mangesh@fraudguard.in', 'ADMIN-MANGESH', $adminHash]);
     }
+
+    // Seed the 6 investigating officers if officers table is empty
+    $hasOfficer = (int)$pdo->query("SELECT COUNT(*) FROM officers")->fetchColumn();
+    if ($hasOfficer === 0) {
+        $defaultOfficers = [
+            ['Yash Kolte',      'yash.kolte.cyber@gmail.com',      'OFF-YASH-01',      'Yash@2026',      'Senior Cyber Crime Investigator', 'Financial Cyber Unit',     '+91 98200 11201', 'Mumbai, Maharashtra'],
+            ['Atharv Patil',    'atharv.patil.cyber@gmail.com',    'OFF-ATHARV-02',    'Atharv@2026',    'Lead Cyber Forensics Officer',    'Digital Forensics Wing',   '+91 98200 11202', 'Pune, Maharashtra'],
+            ['Dev Mistri',      'dev.mistri.cyber@gmail.com',      'OFF-DEV-03',       'Dev@2026',       'Cyber Threat Intelligence Officer','Phishing & Link Unit',     '+91 98200 11203', 'Thane, Maharashtra'],
+            ['Sanika Thorat',   'sanika.thorat.cyber@gmail.com',   'OFF-SANIKA-04',    'Sanika@2026',    'UPI & Payment Fraud Inspector',   'UPI Security Cell',        '+91 98200 11204', 'Nashik, Maharashtra'],
+            ['Vedika Kodgire',  'vedika.kodgire.cyber@gmail.com',  'OFF-VEDIKA-05',    'Vedika@2026',    'Cyber Crime Investigation Officer','Email & BEC Unit',        '+91 98200 11205', 'Nagpur, Maharashtra'],
+            ['Sanjivani',       'sanjivani.cyber@gmail.com',       'OFF-SANJIVANI-06', 'Sanjivani@2026', 'Cyber Crime Investigation Officer','Incident Triage Desk',    '+91 98200 11206', 'Pan-India'],
+        ];
+        foreach ($defaultOfficers as [$oName, $oEmail, $oCode, $oPass, $oDesig, $oDept, $oPhone, $oArea]) {
+            $chk = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1");
+            $chk->execute([$oEmail]);
+            $uid = $chk->fetchColumn();
+            if (!$uid) {
+                $pdo->prepare("
+                    INSERT INTO users (name, email, username, password, role, avatar, department, phone, location, account_status)
+                    VALUES (?, ?, ?, ?, 'officer', ?, ?, ?, ?, 'active')
+                ")->execute([$oName, $oEmail, $oCode, password_hash($oPass, PASSWORD_BCRYPT), strtoupper(substr($oName, 0, 1)), $oDept, $oPhone, $oArea]);
+                $uid = (int)$pdo->lastInsertId();
+            }
+            $pdo->prepare("
+                INSERT INTO officers (user_id, officer_code, designation, department, service_area, availability, max_active_cases)
+                VALUES (?, ?, ?, ?, ?, 'available', 12)
+            ")->execute([(int)$uid, $oCode, $oDesig, $oDept, $oArea]);
+        }
+    }
 }
 
 initUsersTable();

@@ -1,21 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 226 44" width="226" height="44" fill="none">
-    <!-- Icon Symbol -->
-    <g transform="translate(2, 1)">
-        <path d="M21 1L4 8V19C4 29 11.2 38.4 21 41C30.8 38.4 38 29 38 19V8L21 1Z"
-              fill="#1E4055" stroke="#10B981" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M21 4.2L7.5 10V19C7.5 27 13.2 34.5 21 36.8C28.8 34.5 34.5 27 34.5 19V10L21 4.2Z"
-              fill="#112636" opacity="0.9"/>
-        <!-- Prominent Verification Checkmark -->
-        <path d="M13 21L18.5 26.5L30 14.5"
-              stroke="#34D399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="18.5" cy="26.5" r="1.6" fill="#E7F7F0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" width="220" height="44" fill="none">
+    <!-- Shield Emblem -->
+    <g transform="translate(1, 1)">
+        <path d="M21 1L3 8.2V19.2C3 29.4 10.6 38.9 21 41.5C31.4 38.9 39 29.4 39 19.2V8.2L21 1Z"
+              fill="#183A52" stroke="#10B981" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M21 4.5L6.8 10.2V19.2C6.8 27.3 12.7 34.8 21 37.2C29.3 34.8 35.2 27.3 35.2 19.2V10.2L21 4.5Z"
+              fill="#0D2233"/>
+        <path d="M12.5 21.2L18.3 27L30.5 14.5"
+              stroke="#34D399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="18.3" cy="27" r="1.7" fill="#ECFDF5"/>
     </g>
 
-    <!-- Wordmark -->
-    <text x="48" y="26" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="23" font-weight="800" letter-spacing="-0.6" fill="#FFFFFF">
+    <!-- Brand Wordmark -->
+    <text x="47" y="26.5" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24.5" font-weight="800" letter-spacing="-0.6" fill="#FFFFFF">
         Fraud<tspan fill="#34D399">Guard</tspan>
     </text>
-    <text x="49" y="38" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8" font-weight="700" letter-spacing="1.7" fill="#A9BCC8">
+    <text x="48" y="39" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="8.2" font-weight="700" letter-spacing="1.75" fill="#B6C8D4">
         DIGITAL FRAUD DEFENSE
     </text>
 </svg>
