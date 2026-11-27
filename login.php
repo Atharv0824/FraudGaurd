@@ -183,18 +183,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <h4 class="auth-form-title">Sign In to FraudGuard</h4>
                     <p class="auth-form-sub">Enter your Citizen or Investigating Officer email / ID and password.</p>
 
-                    <form id="form-portal-login" method="POST" action="login.php?mode=login" novalidate>
+                    <form id="form-portal-login" method="POST" action="login.php?mode=login" autocomplete="off" novalidate>
                         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                         <div class="auth-field-group">
                             <label for="login-identifier" class="auth-label">Email Address or User ID</label>
                             <input type="text" id="login-identifier" name="email" class="auth-input"
-                                   placeholder="yash@fraudguard.in or atharv@fraudguard.in"
-                                   value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required autocomplete="username">
+                                   placeholder="Enter your registered email or user ID"
+                                   value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required autocomplete="off">
                         </div>
                         <div class="auth-field-group">
                             <label for="authPassword" class="auth-label">Password</label>
                             <div class="auth-input-wrap">
-                                <input type="password" name="password" id="authPassword" class="auth-input" placeholder="••••••••" required autocomplete="current-password">
+                                <input type="password" name="password" id="authPassword" class="auth-input" placeholder="Enter your password" required autocomplete="new-password">
                                 <button type="button" class="auth-eye-btn" onclick="togglePwd('authPassword', this)" aria-label="Toggle password visibility">
                                     <i class="bi bi-eye"></i>
                                 </button>
@@ -230,8 +230,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="auth-field-group">
                             <label class="auth-label">Email Address</label>
-                            <input type="email" name="email" class="auth-input" placeholder="rahul@example.com"
-                                   value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required autocomplete="email">
+                            <input type="email" name="email" class="auth-input" placeholder="Enter your real email (e.g. name@gmail.com)"
+                                   value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required autocomplete="off">
                         </div>
                         <div class="auth-field-group">
                             <label class="auth-label">Password (8+ chars)</label>

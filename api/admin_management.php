@@ -383,9 +383,15 @@ try {
             $serviceArea = trim((string)($input['service_area'] ?? 'India'));
             $maxCases = max(1, min(50, (int)($input['max_active_cases'] ?? 8)));
 
-            if (strlen($name) < 2 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
+            if (strlen($name) < 2 || strlen($password) < 8) {
                 http_response_code(400);
-                echo json_encode(['success' => false, 'error' => 'Valid name, email, and password (8+ chars) are required.']);
+                echo json_encode(['success' => false, 'error' => 'Valid name and password (8+ chars) are required.']);
+                exit;
+            }
+            $emailCheck = fg_validate_real_email($email);
+            if (!$emailCheck['valid']) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => $emailCheck['error']]);
                 exit;
             }
 

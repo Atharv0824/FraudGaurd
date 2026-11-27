@@ -49,19 +49,16 @@ $createdOfficerUserIds = [];
 $createdOfficerIds = [];
 
 try {
-    // 2. Seeded Login Checks
+    // 2. Fixed Admin Login + Real-Email Registration Checks
     $adminRes = loginUser('mangesh@fraudguard.in', 'Mangesh@2026');
-    wfAssert($adminRes['success'] && ($adminRes['user']['role'] ?? '') === 'admin', 'Auth: seeded admin login succeeds with role admin (Mangesh Sir)');
+    wfAssert($adminRes['success'] && ($adminRes['user']['role'] ?? '') === 'admin', 'Auth: fixed admin login succeeds with role admin (Mangesh Sir)');
     $adminUser = $adminRes['user'];
 
-    $offRes = loginUser('atharv@fraudguard.in', 'Atharv@2026');
-    wfAssert($offRes['success'] && ($offRes['user']['role'] ?? '') === 'officer', 'Auth: seeded investigator account logs in as role officer (Atharv)');
+    $badReg = registerUser('Dummy Test', 'dummy@example.com', 'TestPass@123', '+91 9811122233', 'Pune');
+    wfAssert(!$badReg['success'], 'Real-Email Guardrail: rejects dummy @example.com citizen registration');
 
-    $citSeedRes = loginUser('yash@fraudguard.in', 'Yash@2026');
-    wfAssert($citSeedRes['success'] && ($citSeedRes['user']['role'] ?? '') === 'citizen', 'Auth: seeded citizen account logs in as role citizen (Yash)');
-
-    // 3. New Citizen Registration + Admin Notification
-    $uniqueEmail = 'test.citizen.' . bin2hex(random_bytes(4)) . '@example.com';
+    // 3. New Citizen Registration (with real domain) + Admin Notification
+    $uniqueEmail = 'test.citizen.' . bin2hex(random_bytes(4)) . '@gmail.com';
     $regRes = registerUser('Test Workflow Citizen', $uniqueEmail, 'TestPass@123', '+91 9811122233', 'Pune, Maharashtra');
     wfAssert($regRes['success'] && ($regRes['user']['role'] ?? '') === 'citizen', 'Citizen Registration: creates citizen role');
     $citizenUser = $regRes['user'];
@@ -71,26 +68,33 @@ try {
     $adminNotifCheck->execute([(int)$adminUser['id'], '%' . $uniqueEmail . '%']);
     wfAssert((int)$adminNotifCheck->fetchColumn() >= 1, 'Notification: admin notified on new citizen registration');
 
-    // Prepare 2 Officers (Atharv + temporary synthetic Officer B, plus 1 unavailable officer for conflict test)
-    $officers = $wf->listOfficersWithWorkload();
-    wfAssert(count($officers) >= 1, 'Officers: seeded officer (Atharv) available with workload stats');
-    $officerA = $officers[0];
+    // Prepare 2 temporary synthetic Officers A & B, plus 1 unavailable officer C
+    $offAEmail = 'temp.officera.' . bin2hex(random_bytes(3)) . '@gmail.com';
+    $offAUserName = 'TEST-OFFA-' . strtoupper(bin2hex(random_bytes(3)));
+    $pdo->prepare("INSERT INTO users (name, email, username, password, role, phone, location, account_status, created_at) VALUES (?, ?, ?, ?, 'officer', ?, 'Mumbai', 'active', ?)")
+        ->execute(['Officer Temp A', $offAEmail, $offAUserName, password_hash('Officer@1234', PASSWORD_BCRYPT), '+91 9000011110', date('Y-m-d H:i:s')]);
+    $offAUserId = (int)$pdo->lastInsertId();
+    $createdOfficerUserIds[] = $offAUserId;
+    $pdo->prepare("INSERT INTO officers (user_id, officer_code, designation, department, service_area, availability, max_active_cases, created_at, updated_at) VALUES (?, ?, 'Inspector', 'Test Cell', 'Mumbai', 'available', 10, ?, ?)")
+        ->execute([$offAUserId, $offAUserName, date('Y-m-d H:i:s'), date('Y-m-d H:i:s')]);
+    $offAOfficerId = (int)$pdo->lastInsertId();
+    $createdOfficerIds[] = $offAOfficerId;
+    $officerA = ['officer_id' => $offAOfficerId, 'user_id' => $offAUserId];
 
-    if (count($officers) >= 2) {
-        $officerB = $officers[1];
-    } else {
-        $offBEmail = 'temp.officer.' . bin2hex(random_bytes(3)) . '@fraudguard.in';
-        $offBUserName = 'TEST-OFFB-' . strtoupper(bin2hex(random_bytes(3)));
-        $pdo->prepare("INSERT INTO users (name, email, username, password, role, phone, location, account_status, created_at) VALUES (?, ?, ?, ?, 'officer', ?, 'Mumbai', 'active', ?)")
-            ->execute(['Officer Temp B', $offBEmail, $offBUserName, password_hash('Officer@1234', PASSWORD_BCRYPT), '+91 9000022222', date('Y-m-d H:i:s')]);
-        $offBUserId = (int)$pdo->lastInsertId();
-        $createdOfficerUserIds[] = $offBUserId;
-        $pdo->prepare("INSERT INTO officers (user_id, officer_code, designation, department, service_area, availability, max_active_cases, created_at, updated_at) VALUES (?, ?, 'Sub-Inspector', 'Test Cell', 'Mumbai', 'available', 10, ?, ?)")
-            ->execute([$offBUserId, 'OFF-TMPB-' . random_int(100, 999), date('Y-m-d H:i:s'), date('Y-m-d H:i:s')]);
-        $offBOfficerId = (int)$pdo->lastInsertId();
-        $createdOfficerIds[] = $offBOfficerId;
-        $officerB = ['officer_id' => $offBOfficerId, 'user_id' => $offBUserId];
-    }
+    $offRes = loginUser($offAEmail, 'Officer@1234');
+    wfAssert($offRes['success'] && ($offRes['user']['role'] ?? '') === 'officer', 'Auth: investigator account logs in as role officer');
+
+    $offBEmail = 'temp.officer.' . bin2hex(random_bytes(3)) . '@gmail.com';
+    $offBUserName = 'TEST-OFFB-' . strtoupper(bin2hex(random_bytes(3)));
+    $pdo->prepare("INSERT INTO users (name, email, username, password, role, phone, location, account_status, created_at) VALUES (?, ?, ?, ?, 'officer', ?, 'Mumbai', 'active', ?)")
+        ->execute(['Officer Temp B', $offBEmail, $offBUserName, password_hash('Officer@1234', PASSWORD_BCRYPT), '+91 9000022222', date('Y-m-d H:i:s')]);
+    $offBUserId = (int)$pdo->lastInsertId();
+    $createdOfficerUserIds[] = $offBUserId;
+    $pdo->prepare("INSERT INTO officers (user_id, officer_code, designation, department, service_area, availability, max_active_cases, created_at, updated_at) VALUES (?, ?, 'Sub-Inspector', 'Test Cell', 'Mumbai', 'available', 10, ?, ?)")
+        ->execute([$offBUserId, 'OFF-TMPB-' . random_int(100, 999), date('Y-m-d H:i:s'), date('Y-m-d H:i:s')]);
+    $offBOfficerId = (int)$pdo->lastInsertId();
+    $createdOfficerIds[] = $offBOfficerId;
+    $officerB = ['officer_id' => $offBOfficerId, 'user_id' => $offBUserId];
 
     $offAUserStmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
     $offAUserStmt->execute([(int)$officerA['user_id']]);
@@ -103,7 +107,7 @@ try {
     $offBUser['role'] = normalizeUserRole($offBUser['role']);
 
     // Create temporary unavailable officer C
-    $unavailEmail = 'unavail.' . bin2hex(random_bytes(3)) . '@fraudguard.in';
+    $unavailEmail = 'unavail.' . bin2hex(random_bytes(3)) . '@gmail.com';
     $unavailUsername = 'TEST-OFF-' . strtoupper(bin2hex(random_bytes(3)));
     $pdo->prepare("INSERT INTO users (name, email, username, password, role, phone, location, account_status, created_at) VALUES (?, ?, ?, ?, 'officer', ?, 'Delhi', 'active', ?)")
         ->execute(['Officer Unavailable', $unavailEmail, $unavailUsername, password_hash('Officer@1234', PASSWORD_BCRYPT), '+91 9000011111', date('Y-m-d H:i:s')]);
@@ -246,13 +250,16 @@ try {
     }
     foreach ($createdUserIds as $uid) {
         $pdo->prepare("DELETE FROM notifications WHERE recipient_id = ?")->execute([$uid]);
-        $pdo->prepare("DELETE FROM notifications WHERE message LIKE ?")->execute(['%test.citizen.%@example.com%']);
+        $pdo->prepare("DELETE FROM notifications WHERE message LIKE ?")->execute(['%test.citizen.%@gmail.com%']);
+        $pdo->prepare("DELETE FROM user_sessions WHERE user_id = ?")->execute([$uid]);
         $pdo->prepare("DELETE FROM users WHERE id = ?")->execute([$uid]);
     }
     foreach ($createdOfficerIds as $oid) {
         $pdo->prepare("DELETE FROM officers WHERE id = ?")->execute([$oid]);
     }
     foreach ($createdOfficerUserIds as $ouid) {
+        $pdo->prepare("DELETE FROM notifications WHERE recipient_id = ?")->execute([$ouid]);
+        $pdo->prepare("DELETE FROM user_sessions WHERE user_id = ?")->execute([$ouid]);
         $pdo->prepare("DELETE FROM users WHERE id = ?")->execute([$ouid]);
     }
     $pdo->prepare("DELETE FROM admin_audit_logs WHERE target_id IN ('" . implode("','", $createdIncidentIds) . "')")->execute();

@@ -489,8 +489,8 @@ if (!empty($_GET['from_detection'])) {
                                 </div>
                                 <div class="col-md-3">
                                     <label for="reporter_email" class="form-label-fg">Contact Email</label>
-                                    <input type="email" class="form-control form-control-fg" id="reporter_email" name="reporter_email" 
-                                           placeholder="rahul.m@example.com" value="<?= htmlspecialchars($user['email'] ?? '') ?>">
+                                    <input type="email" class="form-control form-control-fg" id="reporter_email" name="reporter_email"
+                                           placeholder="Enter your email address" value="<?= htmlspecialchars($user['email'] ?? '') ?>">
                                 </div>
                                 <div class="col-md-3">
                                     <label for="reporter_phone" class="form-label-fg">Indian Mobile Number</label>

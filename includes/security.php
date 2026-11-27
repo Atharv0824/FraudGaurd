@@ -354,3 +354,63 @@ function fg_detect_image_mime(string $filePath): string {
 function fg_generate_scan_ref(): string {
     return 'SCN-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(3)));
 }
+
+/**
+ * Validate that an email address belongs to a real, non-dummy mail domain (with DNS MX verification).
+ * Returns ['valid' => bool, 'error' => string]
+ */
+function fg_validate_real_email(string $email): array {
+    $email = strtolower(trim($email));
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['valid' => false, 'error' => 'Please enter a valid email address.'];
+    }
+
+    $atPos = strrpos($email, '@');
+    if ($atPos === false) {
+        return ['valid' => false, 'error' => 'Please enter a valid email address.'];
+    }
+    $local = substr($email, 0, $atPos);
+    $domain = substr($email, $atPos + 1);
+
+    if ($local === '' || $domain === '' || !str_contains($domain, '.') || str_contains($email, '..')) {
+        return ['valid' => false, 'error' => 'Please enter a valid email address.'];
+    }
+
+    $tld = substr($domain, strrpos($domain, '.') + 1);
+    if (strlen($tld) < 2) {
+        return ['valid' => false, 'error' => 'Please enter a real email domain.'];
+    }
+
+    static $blockedDomains = [
+        'example.com', 'example.org', 'example.net', 'test.com', 'test.in',
+        'dummy.com', 'fake.com', 'sample.com', 'demo.com', 'invalid', 'localhost',
+        'localdomain', 'fraudguard.in', 'mailinator.com', 'yopmail.com', 'yopmail.fr',
+        'tempmail.com', 'temp-mail.org', 'temp-mail.io', '10minutemail.com',
+        'guerrillamail.com', 'guerrillamail.org', 'sharklasers.com', 'trashmail.com',
+        'dispostable.com', 'getnada.com', 'mohmal.com', 'maildrop.cc', 'fakeinbox.com',
+        'throwawaymail.com', 'burnermail.io', 'emailondeck.com',
+    ];
+    foreach ($blockedDomains as $bad) {
+        if ($domain === $bad || str_ends_with($domain, '.' . $bad)) {
+            return ['valid' => false, 'error' => "Dummy, reserved, or disposable email domains (@{$domain}) are not allowed. Please use a real email address."];
+        }
+    }
+
+    // Verify real mail server (MX record) when DNS is reachable
+    static $dnsReachable = null;
+    if ($dnsReachable === null) {
+        $dnsReachable = @checkdnsrr('gmail.com', 'MX');
+    }
+    if ($dnsReachable) {
+        $hasMx = @checkdnsrr($domain, 'MX');
+        if (!$hasMx) {
+            $mxRecords = @dns_get_record($domain, DNS_MX);
+            $hasMx = is_array($mxRecords) && count($mxRecords) > 0;
+        }
+        if (!$hasMx) {
+            return ['valid' => false, 'error' => "Email domain '@{$domain}' does not exist or cannot receive mail. Please enter a real email address."];
+        }
+    }
+
+    return ['valid' => true, 'error' => ''];
+}

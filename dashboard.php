@@ -322,7 +322,7 @@ include __DIR__ . '/includes/header.php';
                         <div class="d-flex flex-wrap gap-2">
                             <input type="text" id="wf-officer-search" class="form-control form-control-fg form-control-sm" style="width:220px;" placeholder="Search name, code, area...">
                             <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modal-create-officer">
-                                <i class="bi bi-person-plus-fill me-1"></i>Add Officer
+                                <i class="bi bi-person-plus-fill me-1"></i>Add Investigator
                             </button>
                         </div>
                     </div>
@@ -499,24 +499,24 @@ include __DIR__ . '/includes/header.php';
 <div class="modal fade" id="modal-create-officer" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content modal-content-fg">
-            <form id="form-create-officer">
+            <form id="form-create-officer" autocomplete="off">
                 <div class="modal-header modal-header-fg">
-                    <h5 class="modal-title fw-bold mb-0"><i class="bi bi-person-plus-fill text-primary me-2"></i>Register Investigating Officer</h5>
+                    <h5 class="modal-title fw-bold mb-0"><i class="bi bi-person-plus-fill text-primary me-2"></i>Add Investigating Officer</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label-fg">Full Name <span class="text-danger">*</span></label>
-                            <input type="text" id="new-off-name" class="form-control form-control-fg" required placeholder="Inspector Priya Nair">
+                            <input type="text" id="new-off-name" class="form-control form-control-fg" required autocomplete="off" placeholder="Investigator full name">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label-fg">Official Email <span class="text-danger">*</span></label>
-                            <input type="email" id="new-off-email" class="form-control form-control-fg" required placeholder="priya.officer@fraudguard.in">
+                            <label class="form-label-fg">Real Email Address <span class="text-danger">*</span></label>
+                            <input type="email" id="new-off-email" class="form-control form-control-fg" required autocomplete="off" placeholder="Enter real email (e.g. name@gmail.com)">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label-fg">Temporary Password (8+ chars) <span class="text-danger">*</span></label>
-                            <input type="password" id="new-off-password" class="form-control form-control-fg" required minlength="8">
+                            <label class="form-label-fg">Password (8+ chars) <span class="text-danger">*</span></label>
+                            <input type="password" id="new-off-password" class="form-control form-control-fg" required minlength="8" autocomplete="new-password" placeholder="Enter password">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label-fg">Mobile Number</label>
@@ -727,8 +727,8 @@ include __DIR__ . '/includes/header.php';
 
                     <div class="mb-3">
                         <label for="triage-investigator" class="form-label-fg">Assigned Cyber Cell Unit / Officer</label>
-                        <input type="text" id="triage-investigator" class="form-control form-control-fg" 
-                               placeholder="e.g. Inspector Priya Nair (Cyber Crime Cell, Mumbai)">
+                        <input type="text" id="triage-investigator" class="form-control form-control-fg"
+                               placeholder="Enter assigned officer or unit name">
                     </div>
 
                     <div class="mb-3">

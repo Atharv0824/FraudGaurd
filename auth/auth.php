@@ -5,6 +5,7 @@
  */
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/constants.php';
+require_once __DIR__ . '/../includes/security.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -55,7 +56,7 @@ function initUsersTable(): void {
         }
     }
 
-    // Seed Admin account (Mangesh Sir) if no admin exists
+    // Seed ONLY fixed Admin account (Mangesh Sir) if no admin exists
     $adminUser = $pdo->query("SELECT * FROM users WHERE role = 'admin' LIMIT 1")->fetch();
     if (!$adminUser) {
         $adminHash = password_hash('Mangesh@2026', PASSWORD_BCRYPT);
@@ -63,40 +64,6 @@ function initUsersTable(): void {
             INSERT INTO users (name, email, username, password, role, avatar, department, location, account_status) 
             VALUES (?, ?, ?, ?, 'admin', 'M', 'National SOC Command', 'Mumbai HQ', 'active')
         ")->execute(['Mangesh Sir', 'mangesh@fraudguard.in', 'ADMIN-MANGESH', $adminHash]);
-    }
-
-    // Seed default Investigator account (Atharv) if no officers exist
-    $hasOfficer = (int)$pdo->query("SELECT COUNT(*) FROM officers")->fetchColumn();
-    if ($hasOfficer === 0) {
-        $offStmt = $pdo->prepare("SELECT * FROM users WHERE LOWER(email) = 'atharv@fraudguard.in' LIMIT 1");
-        $offStmt->execute();
-        $offRow = $offStmt->fetch();
-        if (!$offRow) {
-            $pdo->prepare("
-                INSERT INTO users (name, email, username, password, role, avatar, department, phone, location, account_status)
-                VALUES (?, ?, ?, ?, 'officer', 'A', ?, ?, ?, 'active')
-            ")->execute([
-                'Atharv', 'atharv@fraudguard.in', 'OFFICER-ATHARV',
-                password_hash('Atharv@2026', PASSWORD_BCRYPT),
-                'Cyber Fraud Investigation Unit', '+91 98200 11201', 'Mumbai / Maharashtra'
-            ]);
-            $uid = (int)$pdo->lastInsertId();
-        } else {
-            $uid = (int)$offRow['id'];
-        }
-        $pdo->prepare("
-            INSERT INTO officers (user_id, officer_code, designation, department, service_area, availability, max_active_cases)
-            VALUES (?, 'OFFICER-ATHARV', 'Senior Cyber Crime Investigator', 'Cyber Fraud Investigation Unit', 'Mumbai / Maharashtra', 'available', 12)
-        ")->execute([$uid]);
-    }
-
-    // Seed default Citizen account (Yash) if no citizens exist
-    $hasCitizen = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE LOWER(role) IN ('citizen', 'user')")->fetchColumn();
-    if ($hasCitizen === 0) {
-        $pdo->prepare("
-            INSERT INTO users (name, email, username, password, role, avatar, department, phone, location, account_status)
-            VALUES (?, ?, ?, ?, 'citizen', 'Y', 'Registered Citizen', ?, ?, 'active')
-        ")->execute(['Yash', 'yash@fraudguard.in', 'CITIZEN-YASH', password_hash('Yash@2026', PASSWORD_BCRYPT), '+91 98190 44100', 'Mumbai, Maharashtra']);
     }
 }
 
@@ -209,7 +176,15 @@ function loginUser(string $identifier, string $password, ?string $requiredRole =
     $pdo = getDB();
     $ident = trim($identifier);
 
-    // Support login by email OR username (e.g. ADMIN-SOC-01 or admin@fraudguard.in)
+    // Reject dummy/fake email addresses at login (fixed Admin email is exempt)
+    if (str_contains($ident, '@') && strtolower($ident) !== 'mangesh@fraudguard.in' && function_exists('fg_validate_real_email')) {
+        $emailCheck = fg_validate_real_email($ident);
+        if (!$emailCheck['valid']) {
+            return ['success' => false, 'error' => $emailCheck['error']];
+        }
+    }
+
+    // Support login by email OR user ID (e.g. OFF-XXXXXX or email)
     $stmt = $pdo->prepare("SELECT * FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?) LIMIT 1");
     $stmt->execute([$ident, $ident]);
     $row = $stmt->fetch();
@@ -269,6 +244,13 @@ function registerUser(string $name, string $email, string $password, string $pho
     $email = strtolower(trim($email));
     $phone = trim($phone);
     $location = trim($location);
+
+    if (function_exists('fg_validate_real_email')) {
+        $emailCheck = fg_validate_real_email($email);
+        if (!$emailCheck['valid']) {
+            return ['success' => false, 'error' => $emailCheck['error']];
+        }
+    }
 
     // Check duplicate
     $exists = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1");

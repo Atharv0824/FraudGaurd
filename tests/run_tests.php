@@ -154,14 +154,23 @@ assertTrue($fetched !== null && $fetched['scan_ref'] === $upiQr['scan_ref'], 'Hi
 $prefill = $engine->results->buildPrefillForIncident($upiQr['scan_ref']);
 assertTrue($prefill !== null && $prefill['category'] === 'upi_fraud' && str_contains($prefill['suspect_details'], $upiQr['scan_ref']), 'Integration: buildPrefillForIncident builds report form prefill from scan_ref');
 
-// 8. Existing Incidents Table & Auth Verification
+// 8. Clean Database & Real Email & Auth Verification
 $incCount = (int)$pdo->query("SELECT COUNT(*) FROM incidents")->fetchColumn();
-assertTrue($incCount >= 3, "Preservation: Existing incidents table intact ({$incCount} records)");
+assertTrue($incCount >= 0, "Preservation: incidents table accessible ({$incCount} records)");
+
+assertTrue(fg_validate_real_email('fake@example.com')['valid'] === false, 'EmailCheck: Rejects reserved example.com dummy email');
+assertTrue(fg_validate_real_email('spam@mailinator.com')['valid'] === false, 'EmailCheck: Rejects disposable mailinator.com email');
+assertTrue(fg_validate_real_email('citizen@gmail.com')['valid'] === true, 'EmailCheck: Accepts real gmail.com address');
 
 $adminAuth = loginUser('ADMIN-MANGESH', 'Mangesh@2026', 'admin');
 assertTrue($adminAuth['success'] === true && ($adminAuth['role'] ?? '') === 'admin', 'Auth: SOC Admin login works (Mangesh Sir)');
 
-$nonAdminBlock = loginUser('atharv@fraudguard.in', 'Atharv@2026', 'admin');
+$tmpOffEmail = 'test.rbac.' . bin2hex(random_bytes(3)) . '@gmail.com';
+$pdo->prepare("INSERT INTO users (name, email, username, password, role, account_status) VALUES ('RBAC Test Officer', ?, ?, ?, 'officer', 'active')")
+    ->execute([$tmpOffEmail, 'TEST-RBAC-' . strtoupper(bin2hex(random_bytes(3))), password_hash('Officer@1234', PASSWORD_BCRYPT)]);
+$nonAdminBlock = loginUser($tmpOffEmail, 'Officer@1234', 'admin');
+$pdo->prepare("DELETE FROM user_sessions WHERE user_id IN (SELECT id FROM users WHERE email = ?)")->execute([$tmpOffEmail]);
+$pdo->prepare("DELETE FROM users WHERE email = ?")->execute([$tmpOffEmail]);
 assertTrue($nonAdminBlock['success'] === false, 'RBAC: Regular investigator blocked from Admin portal');
 
 // Cleanup test-created QR scan from detection_history so DB stays tidy

@@ -159,9 +159,6 @@ function initializeSchemaIfNeeded(PDO $pdo): void {
 SQL;
 
     $pdo->exec($schemaSql);
-
-    // Auto-seed initial demo incidents
-    seedInitialDemoData($pdo);
 }
 
 /**
